@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splat — Your Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4EFE6;--ink:#161514;--dim:#8f877b;--splat:#FF2E88;--splatPress:#D31E6E;--line:#e6ddcd;
+    --purple:#6C42E8;--yellow:#FFB200;--green:#16B866;--blue:#16A6E0;--orange:#FF6A2C;
+    --mk:'Permanent Marker',cursive;--hand:'Patrick Hand',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;height:100vh;font-family:var(--hand);}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;position:relative;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);
+    display:flex;flex-direction:column;}
+  .status{display:flex;justify-content:space-between;padding:14px 22px 4px;font-family:system-ui;font-weight:700;font-size:13px;color:var(--ink);}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:6px 22px;position:relative;}
+  .menu,.filter{background:none;border:none;font-size:24px;color:var(--ink);cursor:pointer;}
+  .ttl{font-family:var(--mk);font-size:32px;color:var(--ink);text-align:center;letter-spacing:1px;position:relative;}
+  .ttl .u{border-bottom:4px solid var(--splat);padding-bottom:2px;}
+  .ttl .marksL,.ttl .marksR{position:absolute;top:8px;font-family:var(--mk);font-size:14px;color:var(--ink);letter-spacing:0;}
+  .ttl .marksL{left:-22px;}.ttl .marksR{right:-22px;}
+
+  .deco{position:absolute;z-index:2;width:54px;height:54px;}
+  .deco img{width:100%;height:100%;object-fit:contain;}
+  .decoL{top:64px;left:8px;transform:rotate(-8deg);}
+  .decoR{top:64px;right:8px;transform:rotate(8deg);}
+
+  .tabs{display:flex;justify-content:center;gap:10px;padding:8px 22px 14px;}
+  .tab{font-family:var(--mk);font-size:14px;padding:6px 16px;border-radius:30px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink);}
+  .tab.on{background:var(--splat);color:#fff;}
+
+  .grid{padding:0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow-y:auto;flex:1;}
+  .gc{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:7px;box-shadow:3px 4px 0 var(--ink);position:relative;display:flex;flex-direction:column;min-height:140px;}
+  .gc .t{font-family:var(--hand);font-size:11px;color:var(--ink);line-height:1.1;font-weight:700;}
+  .gc .u{border-bottom:2px solid var(--purple);padding-bottom:1px;}
+  .gc .heart{position:absolute;bottom:6px;right:6px;color:var(--splat);font-size:14px;}
+  .gc .thumb{flex:1;display:flex;align-items:center;justify-content:center;margin-top:3px;overflow:hidden;border-radius:8px;}
+  .gc .thumb img{width:100%;height:100%;object-fit:cover;}
+  .gc .thumb svg{width:100%;height:auto;}
+  .gc .corner{position:absolute;top:4px;right:6px;font-family:var(--mk);font-size:11px;color:var(--yellow);}
+
+  /* bottom strip */
+  .bot{display:flex;align-items:center;gap:8px;padding:14px 18px 10px;}
+  .bot .swipe{flex:1;background:var(--purple);color:#fff;font-family:var(--hand);font-size:14px;padding:5px 12px;border-radius:6px;transform:rotate(-2deg);line-height:1.15;font-weight:700;}
+  .bot .swipe b{color:#fff;}
+  .bot .splatMini{width:46px;height:46px;}.bot .splatMini img{width:100%;height:100%;object-fit:contain;}
+  .plus{width:54px;height:54px;border-radius:50%;background:var(--splat);color:#fff;border:2.5px solid var(--ink);font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:3px 5px 0 var(--ink);}
+
+  /* bottom nav */
+  .nav{display:flex;justify-content:space-around;border-top:2px solid var(--line);padding:10px 0 16px;background:var(--bg);}
+  .nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:system-ui;font-size:11px;font-weight:900;letter-spacing:.6px;color:var(--ink);cursor:pointer;}
+  .nav .navIc{width:32px;height:32px;display:flex;align-items:center;justify-content:center;}
+  .nav .navIc img{width:90%;height:90%;object-fit:contain;}
+  .nav button.on{color:var(--splat);}
+  .nav button.on{border-bottom:3px solid var(--splat);padding-bottom:2px;}
+</style></head>
+<body>
+  <div class="phone">
+
+    <div class="status"><span>9:41</span><span>●●●  ●  ⬜</span></div>
+
+    <div class="top">
+      <button class="menu">≡</button>
+      <div class="ttl"><span class="marksL">≡</span><span class="u">Your Wall</span><span class="marksR">≡</span></div>
+      <button class="filter">▽</button>
+    </div>
+
+    <div class="deco decoL"><img src="assets/teary.png"></div>
+    <div class="deco decoR"><img src="assets/mind.png"></div>
+
+    <div class="tabs">
+      <button class="tab on">All</button>
+      <button class="tab">Favorites</button>
+      <button class="tab">Drafts</button>
+    </div>
+
+    <div class="grid">
+      <!-- 1: creature under the bed (bed monster) -->
+      <div class="gc"><div class="t"><span class="u">creature</span><br>under the bed</div>
+        <div class="thumb"><svg viewBox="0 0 80 60"><rect x="6" y="34" width="68" height="22" fill="#6B4226" stroke="#161514" stroke-width="2"/><path d="M2 24 q38 -8 76 0 v10 h-76 z" fill="#7c4dff" stroke="#161514" stroke-width="2"/><ellipse cx="40" cy="44" rx="20" ry="10" fill="#16A6E0" stroke="#161514" stroke-width="2"/><circle cx="34" cy="42" r="3" fill="#fff" stroke="#161514"/><circle cx="40" cy="42" r="3" fill="#fff" stroke="#161514"/><circle cx="46" cy="42" r="3" fill="#fff" stroke="#161514"/><path d="M32 50 q8 6 16 0" stroke="#161514" stroke-width="2" fill="none"/></svg></div>
+        <span class="heart">♡</span>
+      </div>
+      <!-- 2: dream pet (owl-cat) -->
+      <div class="gc"><div class="t">dream pet</div>
+        <div class="thumb"><img src="assets/idea-dreampet.png" alt=""></div>
+        <span class="heart">♡</span>
+      </div>
+      <!-- 3: alien snack -->
+      <div class="gc"><div class="t"><span class="u">alien snack</span></div>
+        <div class="thumb"><img src="assets/idea-snack.png" alt=""></div>
+        <span class="corner">☺</span>
+      </div>
+      <!-- 4: guardian of lost socks -->
+      <div class="gc"><div class="t"><span class="u">guardian of</span><br>lost socks</div>
+        <div class="thumb"><img src="assets/idea-socks.png" alt=""></div>
+        <span class="corner">★</span>
+      </div>
+      <!-- 5: mess is my muse (chaotic scribble) -->
+      <div class="gc"><div class="t">mess is my<br>muse</div>
+        <div class="thumb"><svg viewBox="0 0 80 60"><path d="M10 12 q14 36 22 4 t24 18 t14 -22" stroke="#161514" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 38 q20 -10 26 4 t26 -4" stroke="#FF2E88" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 50 q18 6 28 -2 t30 6" stroke="#6C42E8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 22 l10 10 M30 18 l-10 10" stroke="#16B866" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="40" r="6" fill="#7c4dff"/></svg></div>
+        <span class="heart">♡</span>
+      </div>
+      <!-- 6: unicorn daydreams -->
+      <div class="gc"><div class="t"><span class="u">unicorn</span><br>daydreams</div>
+        <div class="thumb"><svg viewBox="0 0 80 60"><path d="M10 50 q20 -6 30 -4 q14 -2 28 4 v6 h-58z" fill="#FF2E88"/><path d="M2 56 q40 -2 78 0" stroke="#16A6E0" stroke-width="2" fill="none"/><ellipse cx="42" cy="32" rx="18" ry="14" fill="#fff" stroke="#161514" stroke-width="2"/><path d="M30 26 q-6 -4 -8 -2 q4 4 8 6 z" fill="#fff" stroke="#161514" stroke-width="2"/><path d="M50 22 l4 -16 4 16z" fill="#FFB200" stroke="#161514" stroke-width="2"/><circle cx="40" cy="32" r="2" fill="#161514"/><path d="M60 38 q8 0 12 6" stroke="#FF2E88" stroke-width="3" fill="none"/></svg></div>
+        <span class="heart">♡</span>
+      </div>
+      <!-- 7: no rules club (pink splat sunglasses) -->
+      <div class="gc"><div class="t"><span class="u">no rules</span><br>club</div>
+        <div class="thumb" style="background:#161514;border-radius:4px;padding:6px;"><img src="assets/hero.png" alt=""></div>
+        <span class="heart">♡</span>
+      </div>
+      <!-- 8: pizza planet forever -->
+      <div class="gc"><div class="t"><span class="u">pizza planet</span><br>forever</div>
+        <div class="thumb"><svg viewBox="0 0 80 60"><circle cx="62" cy="14" r="6" fill="#7c4dff" stroke="#161514"/><ellipse cx="62" cy="14" rx="9" ry="3" fill="none" stroke="#161514"/><rect x="12" y="32" width="48" height="22" fill="#8B5A3C" stroke="#161514" stroke-width="2"/><ellipse cx="36" cy="38" rx="14" ry="10" fill="#16B866" stroke="#161514" stroke-width="2"/><circle cx="32" cy="36" r="2.5" fill="#fff" stroke="#161514"/><circle cx="40" cy="36" r="2.5" fill="#fff" stroke="#161514"/><path d="M30 42 q6 4 12 0" stroke="#161514" stroke-width="2" fill="none"/><path d="M16 36 l10 -4 4 8 z" fill="#FFB200" stroke="#161514"/></svg></div>
+        <span class="heart">♡</span>
+      </div>
+      <!-- 9: bad hair good day (blue spiky monster) -->
+      <div class="gc"><div class="t"><span class="u">bad hair</span><br>good day</div>
+        <div class="thumb"><svg viewBox="0 0 80 60"><path d="M10 56 q-2 -20 4 -28 l4 -12 4 14 l6 -16 4 16 l6 -12 4 14 l6 -10 4 10 l6 -10 4 12 l4 -8 4 14 q6 12 4 16z" fill="#16A6E0" stroke="#161514" stroke-width="2" stroke-linejoin="round"/><circle cx="34" cy="38" r="5" fill="#fff" stroke="#161514"/><circle cx="50" cy="36" r="5" fill="#fff" stroke="#161514"/><circle cx="34" cy="39" r="2" fill="#161514"/><circle cx="50" cy="37" r="2" fill="#161514"/><path d="M32 46 q10 6 20 0" stroke="#161514" stroke-width="2" fill="none"/><path d="M40 48 q2 6 2 10" stroke="#FF2E88" stroke-width="2" fill="none"/></svg></div>
+        <span class="heart">♡</span>
+      </div>
+    </div>
+
+    <div class="bot">
+      <span class="swipe">all your little<br><b>masterpieces</b></span>
+      <div class="splatMini"><img src="assets/hero.png"></div>
+      <button class="plus" onclick="location.href='make-preview.html'">+</button>
+    </div>
+
+    <nav class="nav">
+      <button onclick="location.href='welcome-preview.html'">
+        <span class="navIc"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10" fill="none" stroke="#161514" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        HOME
+      </button>
+      <button onclick="location.href='make-preview.html'">
+        <span class="navIc"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z" fill="none" stroke="#161514" stroke-width="2"/></svg></span>
+        MAKE
+      </button>
+      <button class="on">
+        <span class="navIc"><img src="assets/hero.png" alt=""></span>
+        WALL
+      </button>
+      <button onclick="location.href='settings-preview.html'">
+        <span class="navIc"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#161514" stroke-width="2"/><circle cx="9" cy="10" r="1.5" fill="#161514"/><circle cx="15" cy="10" r="1.5" fill="#161514"/><path d="M8.5 14.5q3.5 3 7 0" fill="none" stroke="#161514" stroke-width="2" stroke-linecap="round"/></svg></span>
+        YOU
+      </button>
+    </nav>
+
+  </div>
+</body></html>

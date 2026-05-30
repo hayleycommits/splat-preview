@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splat — Stickers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4EFE6;--ink:#161514;--dim:#8f877b;--splat:#FF2E88;--splatPress:#D31E6E;--line:#e6ddcd;
+    --purple:#6C42E8;--yellow:#FFB200;--green:#16B866;--blue:#16A6E0;
+    --mk:'Permanent Marker',cursive;--hand:'Patrick Hand',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;height:100vh;font-family:var(--hand);}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;position:relative;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);
+    display:flex;flex-direction:column;padding:32px 18px 18px;}
+
+  .top{display:flex;align-items:center;gap:12px;padding:0 4px 6px;}
+  .back{background:none;border:none;font-family:var(--mk);font-size:30px;color:var(--ink);cursor:pointer;}
+  .ttl{font-family:var(--mk);font-size:30px;color:var(--ink);}
+  .ttl .u{border-bottom:4px solid var(--splat);}
+
+  .sub{font-family:var(--hand);font-size:14px;color:var(--dim);padding:0 4px 8px;}
+  .sub b{color:var(--ink);}
+
+  .tabs{display:flex;gap:6px;padding:4px 0 10px;flex-wrap:wrap;}
+  .tab{background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:5px 11px;font-family:var(--mk);font-size:12px;color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink);}
+  .tab.on{background:var(--ink);color:#fff;}
+
+  .sheet{flex:1;background:#fff;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:5px 6px 0 var(--ink);position:relative;}
+  .sheetScroll{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .sheetScroll img{width:100%;display:block;}
+  .corner{position:absolute;top:-10px;right:14px;background:var(--yellow);border:2.5px solid var(--ink);font-family:var(--mk);font-size:11px;padding:3px 8px;border-radius:20px;transform:rotate(4deg);box-shadow:2px 3px 0 var(--ink);}
+
+  .cta{margin-top:12px;background:var(--splat);color:#fff;border:2.5px solid var(--ink);border-radius:24px;padding:13px;font-family:var(--mk);font-size:18px;letter-spacing:.5px;cursor:pointer;box-shadow:3px 5px 0 var(--ink);}
+</style></head>
+<body>
+  <div class="phone">
+
+    <div class="top">
+      <button class="back" onclick="location.href='make-preview.html'">←</button>
+      <div class="ttl"><span class="u">STICKERS</span></div>
+    </div>
+    <div class="sub">Tap one to drop it on your dare. <b>40+ to find.</b></div>
+
+    <div class="tabs">
+      <div class="tab on">ALL</div>
+      <div class="tab">★ SPLATS</div>
+      <div class="tab">♥ WORDS</div>
+      <div class="tab">⚡ DOODLES</div>
+      <div class="tab">★ FUN</div>
+    </div>
+
+    <div class="sheet">
+      <div class="corner">SCROLL ↓</div>
+      <div class="sheetScroll"><img src="assets/sticker-sheet.png" alt="Splat sticker pack"></div>
+    </div>
+
+    <button class="cta" onclick="location.href='make-preview.html'">↩ Back to your dare</button>
+
+  </div>
+</body></html>

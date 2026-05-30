@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splat — Previews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4EFE6;--ink:#161514;--dim:#8f877b;--splat:#FF2E88;--splatPress:#D31E6E;--line:#e6ddcd;
+    --purple:#6C42E8;--yellow:#FFB200;--green:#16B866;--blue:#16A6E0;--orange:#FF6A2C;
+    --mk:'Permanent Marker',cursive;--hand:'Patrick Hand',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:var(--bg);font-family:var(--hand);color:var(--ink);min-height:100vh;padding:32px 22px 60px;}
+  .wrap{max-width:520px;margin:0 auto;}
+  .logo{font-family:var(--mk);font-size:48px;color:var(--ink);}
+  .logo .dot{color:var(--splat);}
+  .tag{font-family:var(--mk);font-size:14px;color:#fff;background:var(--ink);padding:4px 12px;border-radius:8px;display:inline-block;transform:rotate(-2deg);margin:6px 0 18px;}
+  .tag b{color:var(--splat);}
+  .sub{font-family:var(--hand);font-size:17px;color:var(--dim);margin-bottom:24px;line-height:1.4;}
+  .sub b{color:var(--ink);}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:480px){.grid{grid-template-columns:1fr 1fr;}}
+  a.card{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:3px 5px 0 var(--ink);text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px;}
+  a.card:active{transform:translate(2px,3px);box-shadow:1px 2px 0 var(--ink);}
+  a.card .n{width:36px;height:36px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--mk);font-size:18px;color:var(--ink);border:2.5px solid var(--ink);}
+  a.card .t{font-family:var(--mk);font-size:18px;line-height:1;}
+  a.card .d{font-family:var(--hand);font-size:13px;color:var(--dim);margin-top:2px;}
+  a.card.pink .n{background:var(--splat);color:#fff;}
+  a.card.purple .n{background:var(--purple);color:#fff;}
+  a.card.yellow .n{background:var(--yellow);}
+  a.card.green .n{background:var(--green);color:#fff;}
+  a.card.blue .n{background:var(--blue);color:#fff;}
+  a.card.orange .n{background:var(--orange);color:#fff;}
+  .footer{font-family:var(--hand);font-size:13px;color:var(--dim);text-align:center;margin-top:24px;}
+</style></head>
+<body>
+  <div class="wrap">
+    <div class="logo">Splat<span class="dot">.</span></div>
+    <span class="tag">PREVIEW · <b>3 MIN A DAY</b></span>
+    <p class="sub">Tap any screen to see it. Best on a phone — held in your hand.</p>
+
+    <div class="grid">
+      <a class="card pink" href="welcome-preview.html"><span class="n">1</span><span><div class="t">Welcome</div><div class="d">graffiti hero · make a mess in 3 min</div></span></a>
+      <a class="card purple" href="today-preview.html"><span class="n">2</span><span><div class="t">Today's drop</div><div class="d">daily prompt · rotates each day</div></span></a>
+      <a class="card yellow" href="make-preview.html"><span class="n">3</span><span><div class="t">Make</div><div class="d">canvas + 3-min timer + 5 modes</div></span></a>
+      <a class="card blue" href="ideas-preview.html"><span class="n">4</span><span><div class="t">Need ideas?</div><div class="d">5 past dares to peek</div></span></a>
+      <a class="card green" href="stickers-preview.html"><span class="n">5</span><span><div class="t">Stickers</div><div class="d">the full sticker pack</div></span></a>
+      <a class="card orange" href="splotch-result-preview.html"><span class="n">6</span><span><div class="t">You made a splotch!</div><div class="d">lock screen + reactions</div></span></a>
+      <a class="card pink" href="wall-preview.html"><span class="n">7</span><span><div class="t">Your wall</div><div class="d">the pile of masterpieces</div></span></a>
+      <a class="card purple" href="settings-preview.html"><span class="n">8</span><span><div class="t">Settings</div><div class="d">profile · log out</div></span></a>
+    </div>
+
+    <p class="footer">Prototype previews · not the real app yet.<br>Tap, tap back, try another.</p>
+  </div>
+</body></html>

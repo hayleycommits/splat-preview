@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Splat — app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4EFE6; --ink:#161514; --dim:#8f877b; --card:#fff; --line:#e6ddcd;
+    --pink:#FF2E88; --purple:#6C42E8; --blue:#16A6E0; --green:#16B866; --yellow:#FFB200; --orange:#FF6A2C;
+    --mk:'Permanent Marker',cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{background:#ddd0bd;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .phone{width:390px;height:820px;max-height:100vh;max-width:100vw;background:var(--bg);position:relative;overflow:hidden;
+    border-radius:46px;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+  @media(max-width:430px){.phone{border-radius:0;height:100vh;box-shadow:none;}}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;}
+  .screen.active{display:flex;}
+  .screen.pad{padding:30px 22px 92px;}
+  .mk{font-family:var(--mk);}
+  .back{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .row{display:flex;align-items:center;gap:12px;}
+  .topbar{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;}
+  .topttl{font-family:var(--mk);font-size:28px;line-height:.95;}
+  .uline{height:5px;width:118px;background:var(--pink);border-radius:4px;margin-top:5px;}
+  .cornerCh{width:54px;height:54px;margin-left:auto;flex:0 0 auto;}
+  .cornerCh img{width:100%;height:100%;object-fit:contain;}
+  .badge{font-family:var(--mk);color:#fff;background:var(--ink);display:inline-block;padding:9px 15px;border-radius:14px;font-size:13px;letter-spacing:.4px;transform:rotate(-1.4deg);}
+
+  /* ===== HOME ===== */
+  #home{align-items:center;text-align:center;}
+  .logo{position:relative;display:inline-flex;align-items:center;justify-content:center;height:108px;margin-top:8px;}
+  .logo .blob{position:absolute;width:250px;height:128px;background:var(--pink);left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);
+    border-radius:46% 54% 62% 38% / 58% 44% 56% 42%;z-index:0;}
+  .logo .blob:before,.logo .blob:after{content:"";position:absolute;background:var(--pink);border-radius:50%;}
+  .logo .blob:before{width:22px;height:22px;top:-6px;right:24px;}
+  .logo .blob:after{width:14px;height:14px;bottom:2px;left:30px;}
+  .logo .word{position:relative;z-index:1;font-family:var(--mk);font-size:78px;color:var(--ink);}
+  .htag{font-family:var(--mk);font-size:23px;line-height:1.1;margin:16px 0 0;}
+  .htag u{text-decoration-color:var(--pink);text-decoration-thickness:4px;}
+  .hdesc{color:var(--dim);font-size:14px;font-weight:600;line-height:1.5;margin:14px 8px 0;max-width:300px;}
+  .hdesc b{color:var(--ink);}
+  .cluster{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:280px;margin:20px auto 18px;}
+  .cluster .ch{aspect-ratio:1;}.cluster .ch img{width:100%;height:100%;object-fit:contain;}
+  .startBtn{background:var(--ink);color:#fff;font-family:var(--mk);font-size:21px;letter-spacing:.5px;border:none;border-radius:34px;padding:18px 24px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;}
+  .startBtn .arr{color:var(--pink);font-size:24px;}
+  .signin{display:block;text-align:center;margin-top:16px;font-weight:800;font-size:13px;color:var(--ink);text-decoration:underline;cursor:pointer;}
+
+  /* ===== NEW CANVAS ===== */
+  .ncRow{display:flex;gap:12px;align-items:stretch;}
+  .sizeCard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;position:relative;}
+  .sizeCard.sel{border-color:var(--pink);border-width:3px;}
+  .sizeCard .ic{width:56px;height:56px;position:relative;}.sizeCard .ic img{width:100%;height:100%;object-fit:contain;}
+  .sizeCard .crown{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:26px;height:18px;}
+  .sizeCard .nm{font-weight:900;font-size:13px;letter-spacing:.5px;}
+  .sizeCard .dim{font-size:11px;color:var(--dim);font-weight:700;}
+  .landCard{border:2px dashed var(--ink);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;background:var(--card);}
+  .landCard .ic{width:48px;height:48px;}.landCard .ic img{width:100%;height:100%;object-fit:contain;}
+  .customRow{border:2px dashed var(--ink);border-radius:16px;padding:15px;text-align:center;font-weight:900;font-size:13px;letter-spacing:.8px;cursor:pointer;}
+  .ncBubbleRow{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;}
+  .bubble{font-family:var(--mk);background:var(--blue);color:#fff;display:inline-block;padding:14px 20px;border-radius:24px 24px 6px 24px;transform:rotate(-2deg);font-size:16px;line-height:1.15;}
+  .ncSplat{width:96px;height:96px;}.ncSplat img{width:100%;height:100%;object-fit:contain;}
+
+  /* ===== EDITOR ===== */
+  #editor{padding:0;}
+  .edTop{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px;flex:0 0 auto;}
+  .edTop .grp{display:flex;gap:20px;align-items:center;}
+  .edTop .ic{background:none;border:none;cursor:pointer;padding:0;display:flex;}
+  .edDone{font-family:var(--mk);font-size:17px;background:none;border:none;cursor:pointer;}
+  .edTimerBar{display:flex;justify-content:center;padding:0 0 6px;flex:0 0 auto;}
+  .edTimer{font-family:var(--mk);font-size:18px;background:#fff;color:var(--ink);padding:6px 18px;border-radius:30px;box-shadow:0 3px 0 var(--line);display:inline-flex;gap:8px;align-items:center;letter-spacing:.5px;}
+  .edTimer.warn{background:var(--pink);color:#fff;box-shadow:0 3px 0 #d31e6e;}
+  .edTools{display:flex;gap:16px;align-items:center;padding:6px 20px 10px;flex:0 0 auto;}
+  .edTools .t{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;}
+  .edTools .t.on{background:var(--pink);}
+  .edTools .t.on svg path,.edTools .t.on svg rect{stroke:#fff;fill:none;}
+  .edTools .colorChip{width:30px;height:30px;border-radius:50%;background:var(--ink);margin-left:auto;}
+  .edCanvasWrap{flex:1;position:relative;margin:0 14px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08);
+    background-image:linear-gradient(#eee 1px,transparent 1px),linear-gradient(90deg,#eee 1px,transparent 1px);background-size:22px 22px;}
+  #edCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+  .art{position:absolute;pointer-events:none;}
+  .artText{position:absolute;top:24%;right:14px;text-align:left;font-family:var(--mk);font-size:34px;line-height:1.18;color:var(--ink);}
+  .swipe{display:inline-block;padding:0 8px;color:var(--ink);}
+  .sizeBar{display:flex;align-items:center;gap:10px;padding:12px 20px;flex:0 0 auto;}
+  .sizeBar input{flex:1;accent-color:var(--pink);}
+  .sizeBar .pct{font-weight:900;font-size:13px;}
+  .edBottom{display:flex;justify-content:space-around;padding:10px 8px 20px;flex:0 0 auto;}
+  .edBottom .b{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-size:10px;font-weight:900;letter-spacing:.5px;color:var(--ink);}
+  .edBottom .b.on{color:var(--pink);}
+  .edBottom .b.on svg path,.edBottom .b.on svg circle{stroke:var(--pink);}
+
+  /* sheets */
+  .sheet{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;padding:26px 22px 28px;z-index:20;}
+  .sheet.active{display:flex;}
+  .tabs{display:flex;gap:8px;margin:14px 0 14px;flex-wrap:wrap;align-items:center;}
+  .tab{font-size:11px;font-weight:900;letter-spacing:.5px;padding:7px 13px;border-radius:20px;background:#fff;border:2px solid var(--line);cursor:pointer;}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .tab.ico{width:34px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;}
+  .brushItem{background:#fff;border-radius:16px;padding:13px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px;box-shadow:0 3px 0 var(--line);}
+  .brushItem .nm{font-weight:800;font-size:13px;width:108px;flex:0 0 auto;}
+  .brushItem .pv{flex:1;height:24px;}
+  .brushItem .hrt{font-size:18px;flex:0 0 auto;}
+  .stickGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;overflow-y:auto;flex:1;align-content:start;}
+  .stick{aspect-ratio:1;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--line);padding:8px;}
+  .stick svg,.stick img{width:100%;height:100%;object-fit:contain;}
+  .sheetFoot{display:flex;align-items:flex-end;gap:10px;margin-top:14px;}
+  .sheetFoot .sp{width:64px;height:64px;flex:0 0 auto;}.sheetFoot .sp img{width:100%;height:100%;object-fit:contain;}
+
+  /* ===== SHARE ===== */
+  .artCard{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.08);margin:12px 0 16px;position:relative;overflow:hidden;min-height:230px;}
+  .artLine{font-family:var(--mk);font-size:32px;line-height:1.28;}
+  .hl{display:inline-block;padding:1px 9px;border-radius:5px;color:#fff;}
+  .expGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .exp{background:#fff;border-radius:14px;padding:15px 6px;text-align:center;font-size:10px;font-weight:900;letter-spacing:.4px;box-shadow:0 3px 0 var(--line);cursor:pointer;line-height:1.3;}
+  .exp .ic{height:24px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+  .shareBadges{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;}
+
+  /* ===== NAV ===== */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--ink);display:flex;align-items:center;z-index:30;padding:0 12px;gap:4px;}
+  .nav .brand{display:flex;align-items:center;gap:6px;padding-right:8px;border-right:1px solid #444;margin-right:2px;}
+  .nav .brand .bi{width:30px;height:30px;background:var(--pink);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+  .nav .brand .bi img{width:84%;height:84%;object-fit:contain;}
+  .nav .brand .bw{font-family:var(--mk);color:#fff;font-size:16px;}
+  .nav .navbtn{background:none;border:none;color:#cfc8bd;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8.5px;font-weight:900;letter-spacing:.4px;cursor:pointer;flex:1;}
+  .nav .navbtn.on{color:var(--pink);}
+  .nav .navbtn.on svg path,.nav .navbtn.on svg circle,.nav .navbtn.on svg polygon{stroke:var(--pink);}
+  .nav .plus{width:48px;height:48px;border-radius:50%;background:var(--pink);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex:0 0 auto;
+    box-shadow:0 0 0 0 var(--pink);position:relative;}
+  .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:var(--dim);font-weight:800;text-align:center;}
+  .placeholder .ch{width:96px;height:96px;}.placeholder .ch img{width:100%;height:100%;object-fit:contain;}
+  .doodle{position:absolute;pointer-events:none;}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- HOME -->
+  <section class="screen pad active" id="home">
+    <svg class="doodle" style="top:30px;left:20px;width:26px;height:26px" viewBox="0 0 40 40"><path d="M20 3 l4 11 12 1 -9 8 3 12 -10 -7 -10 7 3 -12 -9 -8 12 -1z" fill="none" stroke="#161514" stroke-width="3" stroke-linejoin="round"/></svg>
+    <div class="logo"><span class="blob"></span><span class="word">Splat<span style="color:#161514">.</span></span></div>
+    <div class="htag">MAKE A MESS.<br>MAKE IT <u>YOURS.</u></div>
+    <p class="hdesc">A <b>3-minute</b> creative dare. Pick a canvas, then draw, splat &amp; sticker your idea before the timer runs out — then share the mess.</p>
+    <div class="cluster" id="cluster"></div>
+    <button class="startBtn" onclick="go('newcanvas')">START CREATING <span class="arr">→</span></button>
+    <span class="signin">SIGN IN</span>
+  </section>
+
+  <!-- NEW CANVAS -->
+  <section class="screen pad" id="newcanvas">
+    <div class="topbar">
+      <button class="back" onclick="go('home')">←</button>
+      <div><div class="topttl">NEW<br>CANVAS</div><div class="uline"></div></div>
+      <div class="cornerCh"><img src="assets/teary.png"></div>
+    </div>
+    <div class="ncRow" style="margin-bottom:12px">
+      <div class="sizeCard sel" style="flex:1.25" onclick="openEditor()">
+        <div class="ic"><svg class="crown" viewBox="0 0 50 30"><path d="M5 26 L10 8 L20 20 L25 4 L30 20 L40 8 L45 26 Z" fill="#fff" stroke="#161514" stroke-width="2.5" stroke-linejoin="round"/></svg><img src="assets/hero.png"></div>
+        <div class="nm">PORTRAIT</div><div class="dim">1080 × 1350</div>
+      </div>
+      <div class="sizeCard" style="flex:1;justify-content:flex-start" onclick="openEditor()">
+        <div class="ic"><img src="assets/dead.png"></div>
+        <div class="nm">SQUARE</div><div class="dim">1080 × 1080</div>
+      </div>
+    </div>
+    <div class="landCard" style="margin-bottom:12px" onclick="openEditor()">
+      <div class="ic"><img src="assets/mind.png"></div>
+      <div><div class="nm" style="font-weight:900;font-size:13px;letter-spacing:.5px">LANDSCAPE</div><div class="dim" style="font-size:11px;color:var(--dim);font-weight:700">1350 × 1080</div></div>
+    </div>
+    <div class="customRow" onclick="openEditor()">⌗ CUSTOM SIZE</div>
+    <div class="ncBubbleRow">
+      <span class="bubble">ANY IDEA.<br>ANY SIZE.</span>
+      <div class="ncSplat"><img src="assets/hero.png"></div>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section class="screen" id="editor">
+    <div class="edTop">
+      <button class="ic" onclick="go('newcanvas')"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#161514" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="grp">
+        <button class="ic" onclick="undo()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 7L5 11l4 4M5 11h9a4 4 0 010 8h-2" fill="none" stroke="#161514" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 7l4 4-4 4M19 11h-9a4 4 0 000 8h2" fill="none" stroke="#161514" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      </div>
+      <button class="edDone" onclick="go('share')">Done</button>
+    </div>
+    <div class="edTimerBar"><div class="edTimer" id="edTimer">⏱ <span id="edTime">3:00</span></div></div>
+    <div class="edTools">
+      <div class="t on"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z"/></svg></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="11" width="13" height="8" rx="2" fill="none" stroke="#161514" stroke-width="2"/></svg></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="8" ry="6" fill="none" stroke="#161514" stroke-width="2" stroke-dasharray="3 3"/></svg></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="#161514" stroke-width="2" stroke-dasharray="3 3"/></svg></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5" fill="none" stroke="#161514" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      <div class="colorChip" id="colorChip"></div>
+    </div>
+    <div class="edCanvasWrap"><canvas id="edCanvas"></canvas></div>
+    <div class="sizeBar"><svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#161514"/></svg><input type="range" min="2" max="40" value="34" id="brushSize"><span class="pct" id="pct">100%</span></div>
+    <div class="edBottom">
+      <button class="b on" onclick="selBottom(this)"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z" fill="none" stroke="#161514" stroke-width="2"/></svg>BRUSH</button>
+      <button class="b" onclick="openSheet('brushes')"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 19l9-9 3 3-9 9-4 1z M14 7l3-3 3 3-3 3z" fill="none" stroke="#161514" stroke-width="2" stroke-linejoin="round"/></svg>MARKER</button>
+      <button class="b" onclick="addText()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6h12M12 6v13" fill="none" stroke="#161514" stroke-width="2.4" stroke-linecap="round"/></svg>TEXT</button>
+      <button class="b" onclick="openSheet('stickers')"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#161514" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="#161514"/><circle cx="15" cy="10" r="1.3" fill="#161514"/><path d="M8.5 14.5q3.5 3 7 0" fill="none" stroke="#161514" stroke-width="2" stroke-linecap="round"/></svg>STICKERS</button>
+      <button class="b" onclick="toggleColors()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#161514" stroke-width="2"/><path d="M12 3a9 9 0 010 18z" fill="#161514"/></svg>COLORS</button>
+    </div>
+    <div id="colorPop" style="display:none;position:absolute;bottom:98px;left:0;right:0;justify-content:center;gap:10px;z-index:25;"></div>
+
+    <!-- BRUSHES -->
+    <div class="sheet" id="brushes">
+      <div class="topbar" style="margin-bottom:6px"><button class="back" onclick="closeSheet()">←</button><div class="topttl" style="font-size:26px">BRUSHES</div><div class="cornerCh"><img src="assets/hero.png"></div></div>
+      <div class="tabs"><div class="tab on">ALL</div><div class="tab">FAVES</div><div class="tab">PENS</div><div class="tab">MARKERS</div><div class="tab">PAINT</div></div>
+      <div id="brushList" style="overflow-y:auto;flex:1"></div>
+      <div class="sheetFoot"><div class="sp"><img src="assets/mind.png"></div><span class="badge" style="margin:0">TOOLS FOR BEAUTIFUL <b style="color:var(--green)">CHAOS.</b></span></div>
+    </div>
+
+    <!-- STICKERS -->
+    <div class="sheet" id="stickers">
+      <div class="topbar" style="margin-bottom:6px"><button class="back" onclick="closeSheet()">←</button><div class="topttl" style="font-size:26px">STICKERS</div><div class="cornerCh"><img src="assets/mind.png"></div></div>
+      <div class="tabs"><div class="tab on">ALL</div><div class="tab ico">★</div><div class="tab ico">♥</div><div class="tab ico">⚡</div><div class="tab ico">♚</div></div>
+      <div class="stickGrid" id="stickGrid"></div>
+      <div class="sheetFoot"><div class="sp"><img src="assets/dead.png"></div><span class="badge" style="margin:0">STICK IT. DROP IT. <b style="color:var(--blue)">OWN IT.</b></span></div>
+    </div>
+  </section>
+
+  <!-- SHARE -->
+  <section class="screen pad" id="share">
+    <div class="topbar"><button class="back" onclick="go('editor')">←</button><div><div style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--dim)">SHARE YOUR</div><div class="topttl" style="font-size:26px">MASTERPIECE</div></div><div class="cornerCh"><img src="assets/heart.png"></div></div>
+    <div class="artCard">
+      <svg class="doodle" style="top:14px;left:14px;width:26px;height:26px" viewBox="0 0 40 40"><path d="M20 3 l4 11 12 1 -9 8 3 12 -10 -7 -10 7 3 -12 -9 -8 12 -1z" fill="none" stroke="#161514" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div class="art" style="top:30px;right:14px;width:48px;height:48px"><img src="assets/teary.png" style="width:100%;height:100%;object-fit:contain"></div>
+      <div class="artLine">
+        <span class="hl" style="background:var(--pink);transform:rotate(-2deg)">CREATE</span><br>
+        <span class="hl" style="background:var(--yellow);color:#161514;transform:rotate(1deg)">MORE</span><br>
+        <span class="hl" style="background:var(--green);transform:rotate(-1deg)">WORRY</span><br>
+        <span style="text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:4px">LESS</span>
+      </div>
+    </div>
+    <div class="expGrid">
+      <div class="exp"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#161514" stroke-width="2"/><circle cx="8" cy="10" r="1.6" fill="#161514"/><path d="M5 17l5-4 3 2 4-4 2 2" fill="none" stroke="#161514" stroke-width="2" stroke-linejoin="round"/></svg></div>SAVE TO GALLERY</div>
+      <div class="exp"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4M5 14v5h14v-5" fill="none" stroke="#161514" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>SHARE</div>
+      <div class="exp"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="#161514" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="#161514"/></svg></div>VIDEO</div>
+      <div class="exp"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="#161514" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#161514" stroke-width="1.8" stroke-linecap="round"/></svg></div>PNG</div>
+      <div class="exp"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="#161514" stroke-width="2"/><path d="M8 8v8M8 8h3a2 2 0 010 4H8" stroke="#161514" stroke-width="1.8" fill="none"/></svg></div>PSD</div>
+      <div class="exp"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 9V4h12v5M6 18H4v-6h16v6h-2M8 14h8v6H8z" fill="none" stroke="#161514" stroke-width="2" stroke-linejoin="round"/></svg></div>PRINT</div>
+    </div>
+    <div class="shareBadges">
+      <span class="badge" style="margin:0;transform:rotate(-1.4deg)">MADE BY YOU. MADE TO <b style="color:var(--pink)">INSPIRE.</b></span>
+      <span class="badge" style="margin:0;background:var(--yellow);color:#161514;transform:rotate(1.4deg)">CREATE. EXPLORE. BE YOU.</span>
+    </div>
+  </section>
+
+  <!-- PROJECTS / DISCOVER / PROFILE -->
+  <section class="screen pad" id="projects"><div class="placeholder"><div class="ch"><img src="assets/mind.png"></div><div class="topttl">PROJECTS</div><p>your saved messes</p></div></section>
+  <section class="screen pad" id="discover"><div class="placeholder"><div class="ch"><img src="assets/redo.png"></div><div class="topttl">DISCOVER</div><p>see what other messy minds made</p></div></section>
+  <section class="screen pad" id="profile"><div class="placeholder"><div class="ch"><img src="assets/teary.png"></div><div class="topttl">PROFILE</div><p>your space</p></div></section>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <div class="brand"><span class="bi"><img src="assets/hero.png"></span><span class="bw">Splat.</span></div>
+    <button class="navbtn on" data-s="home" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9" fill="none" stroke="#FF2E88" stroke-width="2" stroke-linejoin="round"/></svg>HOME</button>
+    <button class="navbtn" data-s="projects" onclick="go('projects')"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="none" stroke="#cfc8bd" stroke-width="2" stroke-linejoin="round"/></svg>PROJECTS</button>
+    <button class="plus" onclick="go('newcanvas')">+</button>
+    <button class="navbtn" data-s="discover" onclick="go('discover')"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#cfc8bd" stroke-width="2"/><path d="M15 9l-2 4-4 2 2-4z" fill="#cfc8bd"/></svg>DISCOVER</button>
+    <button class="navbtn" data-s="profile" onclick="go('profile')"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#cfc8bd" stroke-width="2"/><circle cx="9" cy="10" r="1.2" fill="#cfc8bd"/><circle cx="15" cy="10" r="1.2" fill="#cfc8bd"/><path d="M8.5 14q3.5 2.5 7 0" fill="none" stroke="#cfc8bd" stroke-width="2" stroke-linecap="round"/></svg>PROFILE</button>
+  </nav>
+</div>
+
+<script>
+const SPLAT_IMG={happy:'assets/hero.png',teary:'assets/teary.png',dead:'assets/dead.png',mind:'assets/mind.png',heart:'assets/heart.png',redo:'assets/redo.png'};
+const screens=['home','newcanvas','editor','share','projects','discover','profile'];
+const navScreens=['home','projects','discover','profile'];
+function go(id){
+  screens.forEach(s=>document.getElementById(s).classList.toggle('active',s===id));
+  closeSheet();
+  document.getElementById('nav').style.display=navScreens.includes(id)?'flex':'none';
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  if(id==='editor'){ fitEd(); startEdTimer(); } else { clearInterval(edIv); }
+}
+function openEditor(){ go('editor'); }
+
+/* 3-minute timer */
+let edIv=null, edT=180;
+function renderEdTime(){ const m=Math.floor(edT/60),s=String(Math.max(edT,0)%60).padStart(2,'0');
+  document.getElementById('edTime').textContent=m+':'+s;
+  document.getElementById('edTimer').classList.toggle('warn',edT<=15); }
+function startEdTimer(){ edT=180; renderEdTime(); clearInterval(edIv);
+  edIv=setInterval(()=>{ edT--; renderEdTime(); if(edT<=0){ clearInterval(edIv); go('share'); } },1000); }
+
+/* home cluster: row1 happy/dead/teary, row2 lovey/spark/boom */
+document.getElementById('cluster').innerHTML=['happy','dead','teary','heart','redo','mind']
+  .map(k=>'<div class="ch"><img src="'+SPLAT_IMG[k]+'"></div>').join('');
+
+/* editor canvas */
+let ctx,edCv,color='#161514',size=34;
+function fitEd(){ edCv=document.getElementById('edCanvas'); const r=edCv.parentElement.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  edCv.width=Math.round(r.width*dpr); edCv.height=Math.round(r.height*dpr);
+  ctx=edCv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineCap='round';ctx.lineJoin='round'; }
+let painting=false,lx,ly;
+function pos(e){const r=edCv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;
+  return[p.clientX-r.left,p.clientY-r.top];}
+function dn(e){painting=true;[lx,ly]=pos(e);e.preventDefault();}
+function mv(e){if(!painting)return;const[x,y]=pos(e);ctx.strokeStyle=color;ctx.lineWidth=size/4;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();[lx,ly]=[x,y];e.preventDefault();}
+function upp(){painting=false;}
+document.addEventListener('DOMContentLoaded',()=>{edCv=document.getElementById('edCanvas');
+  edCv.addEventListener('mousedown',dn);edCv.addEventListener('mousemove',mv);window.addEventListener('mouseup',upp);
+  edCv.addEventListener('touchstart',dn,{passive:false});edCv.addEventListener('touchmove',mv,{passive:false});edCv.addEventListener('touchend',upp);});
+document.getElementById('brushSize').addEventListener('input',e=>{size=+e.target.value;document.getElementById('pct').textContent=Math.round(size/40*100)+'%';});
+function undo(){if(ctx)ctx.clearRect(0,0,edCv.width,edCv.height);}
+function selBottom(el){document.querySelectorAll('.edBottom .b').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function addText(){const t=prompt('type your text');if(!t)return;
+  const wrap=document.querySelector('.edCanvasWrap');const el=document.createElement('div');
+  el.textContent=t;
+  el.style.cssText="position:absolute;left:30px;top:"+(90+Math.random()*220)+"px;z-index:7;font-family:'Permanent Marker',cursive;font-size:32px;line-height:1.1;color:"+color+";max-width:300px;word-wrap:break-word;";
+  wrap.appendChild(el);}
+const palette=['#161514','#6C42E8','#16A6E0','#16B866','#FFB200','#FF6A2C','#FF2E88'];
+document.getElementById('colorPop').innerHTML=palette.map(c=>'<button onclick="pickColor(\''+c+'\')" style="width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:'+c+';cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)"></button>').join('');
+function toggleColors(){const p=document.getElementById('colorPop');p.style.display=p.style.display==='flex'?'none':'flex';}
+function pickColor(c){color=c;document.getElementById('colorChip').style.background=c;document.getElementById('colorPop').style.display='none';}
+
+/* sheets */
+function openSheet(id){document.getElementById(id).classList.add('active');}
+function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('active'));}
+const brushes=[['Sketchy Pen','#161514',2,'M2 12 q9 -9 18 0 t18 0',false],['Bold Marker','#161514',9,'M2 12 h36',true],['Messy Paint','#FF2E88',12,'M2 12 q9 -6 18 2 t18 -2',false],['Drippy Ink','#6C42E8',10,'M2 11 q10 7 18 0 t18 2',false],['Textured Chalk','#16A6E0',8,'M2 12 q9 -4 18 0 t18 0',false],['Spray Splat','#16B866',13,'M2 12 h36',false]];
+document.getElementById('brushList').innerHTML=brushes.map(b=>
+  '<div class="brushItem" onclick="pickColor(\''+b[1]+'\');size='+(b[2]*4)+';closeSheet();"><div class="nm">'+b[0]+'</div>'
+  +'<svg class="pv" viewBox="0 0 44 24" preserveAspectRatio="none"><path d="'+b[3]+'" fill="none" stroke="'+b[1]+'" stroke-width="'+b[2]+'" stroke-linecap="round"/></svg>'
+  +'<span class="hrt" style="color:'+(b[4]?'var(--pink)':'#161514')+'">'+(b[4]?'♥':'♡')+'</span></div>').join('');
+
+const D={
+ // the splat cast
+ chP:'<img src="assets/hero.png">', chPu:'<img src="assets/teary.png">', chB:'<img src="assets/dead.png">',
+ chG:'<img src="assets/heart.png">', chY:'<img src="assets/mind.png">', chO:'<img src="assets/redo.png">',
+ // doodles
+ heart:'<svg viewBox="0 0 40 40"><path d="M20 34 C6 24 4 14 9 10 C13 6 18 9 20 13 C22 9 27 6 31 10 C36 14 34 24 20 34z" fill="#FF2E88"/></svg>',
+ heartO:'<svg viewBox="0 0 40 40"><path d="M20 34 C6 24 4 14 9 10 C13 6 18 9 20 13 C22 9 27 6 31 10 C36 14 34 24 20 34z" fill="none" stroke="#6C42E8" stroke-width="3.5"/></svg>',
+ starY:'<svg viewBox="0 0 40 40"><path d="M20 3 l4 11 12 1 -9 8 3 12 -10 -7 -10 7 3 -12 -9 -8 12 -1z" fill="#FFB200"/></svg>',
+ starO:'<svg viewBox="0 0 40 40"><path d="M20 3 l4 11 12 1 -9 8 3 12 -10 -7 -10 7 3 -12 -9 -8 12 -1z" fill="none" stroke="#161514" stroke-width="3" stroke-linejoin="round"/></svg>',
+ sparkle:'<svg viewBox="0 0 40 40"><path d="M20 2 C21 12 28 19 38 20 C28 21 21 28 20 38 C19 28 12 21 2 20 C12 19 19 12 20 2z" fill="#FFB200"/></svg>',
+ bolt:'<svg viewBox="0 0 40 40"><path d="M24 3 L9 22 19 22 16 37 32 16 21 16 26 3z" fill="#FFB200" stroke="#161514" stroke-width="2"/></svg>',
+ crown:'<svg viewBox="0 0 50 40"><path d="M6 34 L11 12 L23 27 L25 7 L27 27 L39 12 L44 34 Z" fill="#FFB200" stroke="#161514" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ flowerP:'<svg viewBox="0 0 40 40"><g fill="#6C42E8"><circle cx="20" cy="20" r="6" fill="#FFB200"/><circle cx="20" cy="8" r="5.5"/><circle cx="20" cy="32" r="5.5"/><circle cx="8" cy="20" r="5.5"/><circle cx="32" cy="20" r="5.5"/></g></svg>',
+ flowerO:'<svg viewBox="0 0 40 40"><g fill="#FF6A2C"><circle cx="20" cy="20" r="6" fill="#fff"/><circle cx="20" cy="8" r="5.5"/><circle cx="20" cy="32" r="5.5"/><circle cx="8" cy="20" r="5.5"/><circle cx="32" cy="20" r="5.5"/></g></svg>',
+ smiley:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#16B866"/><circle cx="14" cy="17" r="2.6" fill="#fff"/><circle cx="26" cy="17" r="2.6" fill="#fff"/><path d="M12 25 q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ cool:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#16A6E0"/><rect x="8" y="15" width="10" height="7" rx="2" fill="#161514"/><rect x="22" y="15" width="10" height="7" rx="2" fill="#161514"/><path d="M18 18h4" stroke="#161514" stroke-width="2"/><path d="M14 28 q6 4 12 0" stroke="#161514" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ arrow:'<svg viewBox="0 0 40 40"><path d="M6 30 C16 26 24 18 30 10 M30 10 l-9 2 M30 10 l-2 9" fill="none" stroke="#16B866" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ scribble:'<svg viewBox="0 0 40 40"><path d="M6 14 q8 -9 14 0 t14 0 M5 25 q8 9 15 0 t15 0" fill="none" stroke="#161514" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ yo:'<svg viewBox="0 0 50 32"><text x="2" y="25" font-family="Permanent Marker" font-size="24" fill="#FF2E88">Yo!</text></svg>',
+ speech:'<svg viewBox="0 0 44 40"><path d="M6 6h32a4 4 0 014 4v16a4 4 0 01-4 4H18l-9 7 1-7H6a4 4 0 01-4-4V10a4 4 0 014-4z" fill="#161514"/></svg>',
+ check:'<svg viewBox="0 0 40 40"><g fill="#161514"><rect x="6" y="6" width="9" height="9"/><rect x="24" y="6" width="9" height="9"/><rect x="15" y="15" width="9" height="9"/><rect x="6" y="24" width="9" height="9"/><rect x="24" y="24" width="9" height="9"/></g></svg>'
+};
+const stickerKeys=['chP','chPu','chB','chG','chY','chO','heart','heartO','starY','starO','sparkle','bolt','crown','flowerP','flowerO','smiley','cool','arrow','scribble','yo','speech','check'];
+document.getElementById('stickGrid').innerHTML=stickerKeys.map(k=>'<div class="stick" onclick="placeSticker(\''+k+'\')">'+D[k]+'</div>').join('');
+function placeSticker(k){closeSheet();const wrap=document.querySelector('.edCanvasWrap');const el=document.createElement('div');
+  el.style.cssText='position:absolute;width:60px;height:60px;left:'+(40+Math.random()*180)+'px;top:'+(80+Math.random()*320)+'px;z-index:6;';
+  el.innerHTML=D[k];el.querySelector('svg,img').style.cssText='width:100%;height:100%;object-fit:contain;';wrap.appendChild(el);}
+
+go('home');
+</script>
+</body>
+</html>

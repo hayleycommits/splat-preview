@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splat — Ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4EFE6;--ink:#161514;--dim:#8f877b;--splat:#FF2E88;--splatPress:#D31E6E;--line:#e6ddcd;
+    --purple:#6C42E8;--yellow:#FFB200;--mk:'Permanent Marker',cursive;--hand:'Patrick Hand',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;height:100vh;font-family:var(--hand);}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;position:relative;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);
+    display:flex;flex-direction:column;padding:32px 0 22px;}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:0 22px;}
+  .back{background:none;border:none;font-family:var(--mk);font-size:30px;color:var(--ink);cursor:pointer;}
+  .swipeHint{font-family:var(--hand);font-size:14px;color:var(--dim);}
+
+  .header{padding:14px 22px 6px;}
+  .ttl{font-family:var(--mk);font-size:30px;color:var(--ink);line-height:1;}
+  .sub{font-family:var(--hand);font-size:15px;color:var(--dim);margin-top:4px;}
+  .sub b{color:var(--ink);}
+
+  /* horizontal carousel */
+  .reel{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:14px 22px 4px;}
+  .reel::-webkit-scrollbar{display:none;}
+  .card{flex:0 0 auto;width:330px;scroll-snap-align:center;background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;
+    box-shadow:5px 6px 0 var(--ink);position:relative;}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;}
+  .tag{position:absolute;top:8px;left:8px;background:var(--purple);color:#fff;font-family:var(--mk);font-size:11px;padding:3px 9px;border-radius:6px;transform:rotate(-3deg);}
+
+  .dots{display:flex;justify-content:center;gap:8px;padding:10px 0;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .dot.on{background:var(--ink);width:24px;border-radius:6px;}
+
+  .cta{margin:6px 22px 0;background:var(--splat);color:#fff;border:2.5px solid var(--ink);border-radius:24px;padding:14px;font-family:var(--mk);font-size:19px;letter-spacing:.5px;cursor:pointer;box-shadow:3px 5px 0 var(--ink);}
+  .note{text-align:center;font-family:var(--hand);font-size:13px;color:var(--dim);margin-top:10px;padding:0 22px;}
+</style></head>
+<body>
+  <div class="phone">
+
+    <div class="top">
+      <button class="back" onclick="location.href='make-preview.html'">←</button>
+      <span class="swipeHint">swipe →</span>
+    </div>
+
+    <div class="header">
+      <div class="ttl">A few ideas.</div>
+      <p class="sub">From <b>past dares</b>. Never today's — that's the point.</p>
+    </div>
+
+    <div class="reel">
+      <div class="card"><span class="tag">DESIGN YOUR DREAM PET</span><img src="assets/idea-dreampet.png" alt="dream pet"></div>
+      <div class="card"><span class="tag">TINY HOUSE FOR A MUSHROOM WIZARD</span><img src="assets/idea-mushroom.png" alt="mushroom wizard"></div>
+      <div class="card"><span class="tag">GUARDIAN OF LOST SOCKS</span><img src="assets/idea-socks.png" alt="lost socks guardian"></div>
+      <div class="card"><span class="tag">VEHICLE POWERED BY BUBBLEGUM</span><img src="assets/idea-bubblegum.png" alt="bubblegum vehicle"></div>
+      <div class="card"><span class="tag">SNACK FROM ANOTHER PLANET</span><img src="assets/idea-snack.png" alt="alien snack"></div>
+    </div>
+
+    <div class="dots">
+      <span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+
+    <button class="cta" onclick="location.href='make-preview.html'">✨ Back to your dare</button>
+    <p class="note">You've got <b>2:48</b> left when you head back.</p>
+
+  </div>
+</body></html>

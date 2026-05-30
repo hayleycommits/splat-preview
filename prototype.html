@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Splat — drop loop prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3EEE3; --ink:#161514; --dim:#8f877b; --card:#fff;
+    --splat:#FF2E88; --pop2:#6C42E8; --pop3:#16B866; --pop4:#FFB200; --pop5:#16A6E0; --pop6:#FF6A2C;
+    --line:#e6ddcd; --marker:'Permanent Marker',cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{background:#e9ddcd;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .phone{width:390px;height:800px;max-height:100vh;max-width:100vw;background:var(--bg);
+    position:relative;overflow:hidden;border-radius:46px;box-shadow:0 30px 80px rgba(0,0,0,.35);}
+  @media(max-width:430px){.phone{border-radius:0;height:100vh;box-shadow:none;}}
+
+  .screen{position:absolute;inset:0;padding:38px 26px 30px;display:none;flex-direction:column;animation:pop .4s cubic-bezier(.2,1.3,.4,1);}
+  .screen.active{display:flex;}
+  .screen.hasnav{padding-bottom:88px;}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.99);}to{opacity:1;transform:none;}}
+  .center{align-items:center;text-align:center;justify-content:center;}
+  .spacer{flex:1;}
+
+  h1{font-family:var(--marker);font-weight:400;font-size:32px;line-height:1.05;letter-spacing:0;margin:0 0 14px;}
+  .sub{color:var(--dim);font-size:16px;line-height:1.45;margin:0;font-weight:600;}
+
+  .blob{width:96px;height:96px;background:var(--splat);margin-bottom:8px;
+    border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;display:flex;align-items:center;justify-content:center;
+    font-size:40px;box-shadow:0 12px 0 rgba(255,46,136,.18);animation:wob 4s ease-in-out infinite;}
+  @keyframes wob{50%{border-radius:58% 42% 37% 63% / 56% 59% 41% 44%;}}
+  .exLabel{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin:24px 0 12px;}
+  .exWrap{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:322px;}
+  .exChip{display:flex;align-items:center;gap:7px;background:#fff;border-radius:30px;padding:9px 14px;font-size:13px;font-weight:800;box-shadow:0 5px 0 var(--line);animation:bob 3s ease-in-out infinite;}
+  .exChip i{font-style:normal;font-size:18px;}
+  .exChip.c1{color:var(--pop2);}.exChip.c2{color:var(--splat);}.exChip.c3{color:var(--pop5);}
+  .exChip.c4{color:var(--pop6);}.exChip.c5{color:var(--pop3);}.exChip.c6{color:#d99500;}
+  @keyframes bob{50%{transform:translateY(-6px);}}
+  .brand{font-size:27px;font-weight:900;color:var(--splat);letter-spacing:-1.2px;margin-bottom:4px;}
+  .heroWrap{position:relative;display:flex;justify-content:center;}
+  .floaties{position:absolute;inset:-26px -10px;pointer-events:none;z-index:3;}
+  .floaty{position:absolute;width:18px;height:18px;opacity:0;animation:floatUp 3.2s ease-in infinite;}
+  .floaty svg{width:100%;height:100%;display:block;}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(14px) scale(.5) rotate(-12deg);}18%{opacity:1;}70%{opacity:1;}100%{opacity:0;transform:translateY(-50px) scale(1.1) rotate(10deg);}}
+  .heroSplat{width:142px;height:142px;animation:bob 3.4s ease-in-out infinite;margin-bottom:2px;}
+  .heroSplat img{animation:wobble 4.2s ease-in-out infinite;transform-origin:50% 62%;}
+  @keyframes wobble{0%,100%{transform:rotate(-3deg) scale(1,1);}25%{transform:rotate(3deg) scale(1.05,.95);}50%{transform:rotate(-2deg) scale(.97,1.04);}75%{transform:rotate(2deg) scale(1.03,.97);}}
+  .heroSplat svg,.mini svg,.react svg,.heroSplat img,.mini img,.react img{width:100%;height:100%;display:block;object-fit:contain;}
+  .splatRow{display:flex;gap:12px;justify-content:center;margin:18px 0 4px;}
+  .splatRow .mini{width:48px;height:48px;animation:floatAround 4s ease-in-out infinite;}
+  @keyframes floatAround{0%,100%{transform:translate(0,0) rotate(-5deg);}33%{transform:translate(3px,-7px) rotate(4deg);}66%{transform:translate(-3px,-3px) rotate(-2deg);}}
+  .exList{margin-top:16px;max-width:268px;font-size:14px;font-weight:700;color:var(--ink);line-height:1.7;}
+  .exLbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+  .exList .dot{color:var(--splat);font-weight:900;margin:0 2px;}
+  .react svg{width:30px;height:30px;}
+
+  button{font-family:inherit;cursor:pointer;border:none;}
+  .cta{background:var(--ink);color:#fff;font-family:var(--marker);font-weight:400;font-size:20px;letter-spacing:.5px;padding:16px 18px;border-radius:26px;width:100%;
+    box-shadow:0 6px 0 #000;transition:transform .08s,box-shadow .08s;}
+  .cta:active{transform:translateY(4px);box-shadow:0 2px 0 #000;}
+  .cta .arr{color:var(--splat);}
+  .cta.pink{background:var(--splat);box-shadow:0 6px 0 #d31e6e;}
+  .cta.pink:active{box-shadow:0 2px 0 #d31e6e;}
+
+  /* MAKE */
+  .promptbar{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;font-weight:800;margin-bottom:6px;}
+  .prompt{font-family:var(--marker);font-weight:400;font-size:25px;line-height:1.15;letter-spacing:0;margin:0 0 14px;}
+  .timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:19px;background:#fff;color:var(--ink);
+    padding:9px 18px;border-radius:30px;display:inline-flex;gap:8px;align-items:center;align-self:flex-start;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.07);}
+  .timer.warn{background:var(--splat);color:#fff;}
+  #canvasWrap{flex:1;position:relative;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);}
+  canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+  #writeBox{position:absolute;inset:0;display:none;background:transparent;color:var(--ink);border:none;padding:24px;font-size:23px;font-weight:700;font-family:inherit;resize:none;line-height:1.4;}
+  #writeBox:focus{outline:none;}
+  #recUI{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;}
+  .recDot{width:74px;height:74px;border-radius:50%;background:var(--splat);display:flex;align-items:center;justify-content:center;font-size:32px;animation:pulse 1s ease-in-out infinite;}
+  @keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 14px rgba(255,46,136,.15);}}
+  .recTime{font-weight:900;font-size:22px;font-variant-numeric:tabular-nums;}
+  .hint{position:absolute;top:50%;left:0;right:0;text-align:center;color:#cdbfae;font-weight:800;font-size:15px;transform:translateY(-50%);pointer-events:none;padding:0 20px;}
+  .tools{display:flex;gap:10px;margin:14px 0;}
+  .tool{flex:1;background:#fff;border-radius:18px;padding:14px 0;font-size:23px;box-shadow:0 4px 0 var(--line);border:3px solid #fff;transition:transform .08s;}
+  .tool.on{border-color:var(--splat);transform:translateY(-2px);}
+
+  /* LOCK */
+  .thumb{width:180px;height:180px;border-radius:26px;background:#fff;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;margin:20px 0 10px;cursor:pointer;}
+  .thumb img{width:100%;height:100%;object-fit:cover;}
+  .thumb .txt{padding:18px;font-size:18px;font-weight:800;line-height:1.35;}
+
+  /* REVEAL + WALL grids */
+  .revHead{font-family:var(--marker);font-weight:400;font-size:23px;line-height:1.18;margin:0 0 4px;letter-spacing:0;}
+  .revSub{color:var(--dim);font-size:13px;margin:0 0 16px;font-weight:600;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow-y:auto;flex:1;padding-bottom:8px;}
+  .tile{aspect-ratio:1;border-radius:18px;position:relative;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;box-shadow:0 5px 16px rgba(0,0,0,.08);}
+  .tile .cap{position:absolute;bottom:6px;left:6px;right:6px;font-size:9px;font-weight:800;color:#fff;text-align:center;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+  .tile .mtxt{font-size:11px;font-weight:800;padding:9px;text-align:center;color:#fff;line-height:1.25;}
+  .tile img{width:100%;height:100%;object-fit:cover;}
+  .tile.mine{outline:4px solid var(--splat);outline-offset:-4px;}
+  .tile.playable{cursor:pointer;}
+  .youBadge{position:absolute;top:6px;left:6px;background:var(--splat);color:#fff;font-size:8px;font-weight:900;padding:3px 7px;border-radius:8px;letter-spacing:.5px;}
+
+  .reacts{display:flex;justify-content:space-between;gap:7px;margin-top:14px;}
+  .react{background:#fff;border-radius:16px;padding:12px 0;flex:1;font-size:23px;box-shadow:0 4px 0 var(--line);border:3px solid #fff;transition:transform .1s;}
+  .react.on{border-color:var(--splat);background:#ffeaf3;}
+  .react:active{transform:scale(1.16);}
+  .feltline{text-align:center;color:var(--dim);font-size:12px;margin-top:10px;height:14px;font-weight:600;}
+
+  /* MOSAIC */
+  .mosaicHead{font-family:var(--marker);font-weight:400;font-size:23px;margin:0 0 2px;letter-spacing:0;}
+  .mosaicSub{color:var(--dim);font-size:13px;margin:0 0 14px;min-height:17px;font-weight:600;}
+  #mosaic{flex:1;display:grid;gap:3px;align-content:center;}
+  .mcell{width:100%;aspect-ratio:1;border-radius:5px;background:#efe4d7;display:flex;align-items:center;justify-content:center;font-size:11px;transform:scale(.3);opacity:0;transition:transform .3s cubic-bezier(.2,1.5,.4,1),opacity .3s;}
+  .mcell.on{transform:scale(1);opacity:1;}
+  .mcell.noise{opacity:.3;}
+  .mcell.mine{outline:3px solid var(--splat);outline-offset:-3px;z-index:2;}
+  .sliderWrap{margin-top:16px;}
+  .sliderWrap input{width:100%;accent-color:var(--splat);height:6px;}
+  .countLine{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:8px;font-weight:600;}
+  .countLine b{color:var(--ink);font-size:15px;font-weight:900;}
+
+  /* notif */
+  .notif{background:#fff;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.06);}
+  .notif .ic{font-size:24px;}.notif .t{font-weight:900;font-size:14px;}.notif .b{color:var(--dim);font-size:12.5px;margin-top:2px;font-weight:500;}
+
+  /* NAV */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--ink);display:none;justify-content:space-around;align-items:center;
+    box-shadow:0 -6px 20px rgba(0,0,0,.06);padding-bottom:6px;z-index:10;}
+  .nav.show{display:flex;}
+  .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;color:#cfc8bd;font-size:21px;font-weight:800;flex:1;padding:8px 0;}
+  .nav button span{font-size:10px;letter-spacing:.3px;}
+  .nav button.on{color:var(--splat);}
+
+  .restart{position:absolute;top:16px;right:18px;background:none;color:#c3b5a4;font-size:12px;font-weight:800;z-index:11;}
+
+  /* ===== redesigned home (zine / marker feel) ===== */
+  #s-drop{overflow-y:auto;align-items:center;justify-content:flex-start;padding-top:30px;}
+  .home{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;}
+  .logoWrap{position:relative;display:flex;flex-direction:column;align-items:center;}
+  .crown{width:44px;height:28px;margin-bottom:-8px;z-index:2;}
+  .logo{position:relative;display:inline-flex;align-items:center;justify-content:center;height:74px;}
+  .logo .blob{position:absolute;width:160px;height:80px;background:var(--splat);left:50%;top:54%;
+    transform:translate(-50%,-50%) rotate(-4deg);z-index:0;
+    border-radius:48% 52% 60% 40% / 56% 46% 54% 44%;}
+  .logo .word{position:relative;z-index:1;font-family:var(--marker);font-size:54px;color:var(--ink);line-height:1;}
+  .badge{font-family:var(--marker);color:#fff;background:var(--ink);letter-spacing:.4px;display:inline-block;}
+  .tagBadge{font-size:13px;padding:8px 16px;border-radius:14px;transform:rotate(-1.5deg);}
+  .tagBadge b,.bubble b{color:var(--splat);}
+  .bubble{font-size:13px;padding:10px 17px;border-radius:24px 24px 24px 6px;transform:rotate(-1.4deg);}
+  .sectionLbl{font-size:12px;padding:6px 14px;border-radius:12px;transform:rotate(-1.5deg);align-self:flex-start;margin-left:6px;}
+  .heroWrap{position:relative;display:flex;justify-content:center;}
+  .heroSplat{width:128px;height:128px;animation:bob 3.4s ease-in-out infinite;}
+  .doodle{position:absolute;pointer-events:none;}
+  .dStar{width:26px;height:26px;top:-2px;right:18px;}
+  .dBolt{width:18px;height:30px;bottom:8px;left:14px;}
+  .dSquig{width:40px;height:16px;top:40%;right:-8px;}
+  .splatsRow{display:flex;gap:10px;overflow-x:auto;width:100%;padding:6px 2px 8px;scrollbar-width:none;}
+  .splatsRow::-webkit-scrollbar{display:none;}
+  .splatCard{flex:0 0 auto;width:80px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .splatCard .ch{width:64px;height:64px;animation:floatAround 4s ease-in-out infinite;}
+  .splatCard .ch img{width:100%;height:100%;object-fit:contain;}
+  .splatCard .nm{font-family:var(--marker);font-size:12px;color:#fff;padding:1px 10px;border-radius:8px;transform:rotate(-2deg);}
+  .splatCard .cap{font-size:8px;font-weight:900;letter-spacing:.8px;color:var(--ink);}
+  .homeCta{font-family:var(--marker);font-size:21px;letter-spacing:.5px;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- 1. DROP -->
+  <section class="screen hasnav active" id="s-drop">
+    <div class="home">
+      <div class="logoWrap">
+        <svg class="crown" viewBox="0 0 60 40"><path d="M6 36 L11 11 L23 27 L30 6 L37 27 L49 11 L54 36 Z" fill="none" stroke="#161514" stroke-width="3.5" stroke-linejoin="round"/></svg>
+        <div class="logo"><span class="blob"></span><span class="word">Splat<span style="color:var(--splat)">.</span></span></div>
+      </div>
+      <div class="badge tagBadge">THE CREATIVE APP FOR <b>MESSY</b> MINDS</div>
+
+      <div class="heroWrap">
+        <div class="floaties" id="floaties"></div>
+        <div class="heroSplat" id="heroSplat"></div>
+        <svg class="doodle dStar" viewBox="0 0 40 40"><path d="M20 3 l4 11 12 1 -9 8 3 12 -10 -7 -10 7 3 -12 -9 -8 12 -1z" fill="none" stroke="#161514" stroke-width="3" stroke-linejoin="round"/></svg>
+        <svg class="doodle dBolt" viewBox="0 0 30 44"><path d="M19 2 L5 24 14 24 11 42 26 18 16 18 21 2z" fill="#FFB200" stroke="#161514" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <svg class="doodle dSquig" viewBox="0 0 50 20"><path d="M2 12 q6 -12 12 0 t12 0 t12 0 t10 0" fill="none" stroke="#161514" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="badge bubble">NO PRESSURE. JUST <b>CREATE.</b></div>
+
+      <div class="badge sectionLbl">MEET THE SPLATS</div>
+      <div class="splatsRow" id="splatsRow"></div>
+
+      <button class="cta homeCta" onclick="startMake()">Make your thing →</button>
+    </div>
+  </section>
+
+  <!-- 2. MAKE -->
+  <section class="screen" id="s-make">
+    <div class="promptbar">Today's drop</div>
+    <p class="prompt" id="promptText">make something that shows how today felt</p>
+    <div class="timer" id="timer">⏱ <span id="time">3:00</span></div>
+    <div id="canvasWrap">
+      <canvas id="canvas"></canvas>
+      <textarea id="writeBox" placeholder="just start typing…" maxlength="140"></textarea>
+      <div id="recUI"><div class="recDot">🎤</div><div class="recTime" id="recTime">0:00</div><div style="color:var(--dim);font-weight:700;font-size:13px">recording… tap Splat it to drop it</div></div>
+      <div class="hint" id="hint">draw anything ↑</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+    <div class="tools">
+      <button class="tool on" data-tool="draw" onclick="setTool('draw')">✏️</button>
+      <button class="tool" data-tool="write" onclick="setTool('write')">✍️</button>
+      <button class="tool" data-tool="photo" onclick="setTool('photo')">📷</button>
+      <button class="tool" data-tool="sing" onclick="setTool('sing')">🎤</button>
+    </div>
+    <button class="cta pink" onclick="lockIt()">Splat it</button>
+  </section>
+
+  <!-- 3. LOCK -->
+  <section class="screen center" id="s-lock">
+    <div style="font-size:34px">🔒</div>
+    <h1 style="font-size:26px;margin-top:10px">Locked in.</h1>
+    <div class="thumb" id="lockThumb"></div>
+    <p class="sub">That's one for the pile.<br><span style="color:#c3b5a4;font-size:13px">It can't be edited now. What you made is enough.</span></p>
+    <div class="spacer" style="max-height:54px"></div>
+    <button class="cta" onclick="showReveal()">See the splotch →</button>
+  </section>
+
+  <!-- 4. REVEAL -->
+  <section class="screen" id="s-reveal">
+    <p class="revHead" id="revHead">Not one of these is good.<br>Every one of them is great.</p>
+    <p class="revSub">Same prompt. Same 3 minutes. Completely different brains.</p>
+    <div class="grid" id="grid"></div>
+    <div class="reacts" id="reacts">
+      <button class="react" data-e="teary"></button><button class="react" data-e="dead"></button>
+      <button class="react" data-e="mind"></button><button class="react" data-e="heart"></button><button class="react" data-e="redo"></button>
+    </div>
+    <div class="feltline" id="feltline">tap how the wall hit you — you can't like these</div>
+    <button class="cta" style="margin-top:12px" onclick="showMosaic()">See today's splotch →</button>
+  </section>
+
+  <!-- 4b. MOSAIC (Splotch tab) -->
+  <section class="screen hasnav" id="s-mosaic">
+    <p class="mosaicHead">Today's splotch</p>
+    <p class="mosaicSub" id="mosaicSub">everyone's 3 minutes, becoming one picture</p>
+    <div id="mosaic" style="grid-template-columns:repeat(15,1fr)"></div>
+    <div class="sliderWrap">
+      <div class="countLine"><span><b id="pcount">0</b> made today's drop</span><span>drag to fast-forward →</span></div>
+      <input type="range" min="3" max="100" value="3" id="peopleSlider">
+    </div>
+  </section>
+
+  <!-- 4c. WALL (You tab — the library) -->
+  <section class="screen hasnav" id="s-wall">
+    <p class="revHead">Your wall</p>
+    <p class="revSub" id="wallSub">every tiny thing you've made — the pile grows daily</p>
+    <div class="grid" id="wallGrid"></div>
+  </section>
+
+  <!-- 5. END -->
+  <section class="screen hasnav" id="s-end">
+    <div class="spacer" style="max-height:30px"></div>
+    <h1 style="font-size:26px">That's everyone.<br>Same clock, different planets.</h1>
+    <p class="sub" style="margin-bottom:20px">Next drop lands at a random time tomorrow.</p>
+    <div class="notif"><div class="ic">⚡</div><div><div class="t">Notify me when it drops</div><div class="b">don't miss it — fires once, in your free window</div></div></div>
+    <div class="notif"><div class="ic">👀</div><div><div class="t">Add 3 friends</div><div class="b">see what your friends make instead of strangers</div></div></div>
+    <div class="spacer"></div>
+    <button class="cta" onclick="replay()">↻ Run the loop again</button>
+  </section>
+
+  <!-- bottom nav -->
+  <nav class="nav" id="nav">
+    <button data-tab="drop" onclick="goTab('drop')">⚡<span>Today</span></button>
+    <button data-tab="mosaic" onclick="goTab('mosaic')">🖼️<span>Splotch</span></button>
+    <button data-tab="wall" onclick="goTab('wall')">🧱<span>You</span></button>
+  </nav>
+
+  <button class="restart" onclick="replay()">restart</button>
+</div>
+
+<script>
+/* ---- THE SPLATS: vector characters ---- */
+function splatExpr(e){
+  const d='#1d1b1a';
+  const eyeW='<circle cx="39" cy="45" r="7.5" fill="#fff"/><circle cx="61" cy="45" r="7.5" fill="#fff"/>';
+  switch(e){
+    case 'teary': return eyeW+'<circle cx="40" cy="47" r="3.4" fill="'+d+'"/><circle cx="60" cy="47" r="3.4" fill="'+d+'"/><path d="M33 53 q-2 7 1 9 q4 -1 2 -9 z" fill="#5cc8ff"/><path d="M41 66 Q50 59 59 66" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    case 'dead': return '<path d="M34 41 l9 9 M43 41 l-9 9" stroke="'+d+'" stroke-width="3" stroke-linecap="round"/><path d="M57 41 l9 9 M66 41 l-9 9" stroke="'+d+'" stroke-width="3" stroke-linecap="round"/><path d="M43 64 q7 4 14 0" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    case 'mind': return '<circle cx="39" cy="44" r="9" fill="#fff"/><circle cx="61" cy="44" r="9" fill="#fff"/><circle cx="39" cy="45" r="4.5" fill="'+d+'"/><circle cx="61" cy="45" r="4.5" fill="'+d+'"/><ellipse cx="50" cy="64" rx="6" ry="7.5" fill="'+d+'"/>';
+    case 'heart': return '<path d="M31 47 q8 -8 16 0" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 47 q8 -8 16 0" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 58 Q50 69 60 58" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    case 'redo': return eyeW+'<circle cx="40" cy="47" r="3.4" fill="'+d+'"/><circle cx="60" cy="47" r="3.4" fill="'+d+'"/><path d="M42 62 q8 5 16 0" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 24 l1.7 4.6 4.6 1.7 -4.6 1.7 -1.7 4.6 -1.7 -4.6 -4.6 -1.7 4.6 -1.7 z" fill="#fff"/>';
+    default: return eyeW+'<circle cx="40" cy="47" r="3.5" fill="'+d+'"/><circle cx="60" cy="47" r="3.5" fill="'+d+'"/><path d="M41 60 Q50 68 59 60" stroke="'+d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  }
+}
+function makeSplat(color,e){
+  const body='M50 6 C61 6 69 14 71 24 C82 20 92 28 89 40 C98 45 97 58 87 61 C90 72 81 81 70 78 C67 89 54 91 49 82 C43 91 30 88 28 78 C17 81 9 71 13 60 C3 56 3 44 12 40 C8 28 18 20 28 24 C31 14 39 6 50 6 Z';
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'
+    +'<circle cx="90" cy="17" r="3.5" fill="'+color+'"/><circle cx="13" cy="85" r="5" fill="'+color+'"/><circle cx="85" cy="83" r="3" fill="'+color+'"/>'
+    +'<path d="'+body+'" fill="'+color+'"/>'
+    +'<ellipse cx="38" cy="28" rx="11" ry="6" fill="#fff" opacity="0.18"/>'
+    +splatExpr(e)+'</svg>';
+}
+
+const screens=['drop','make','lock','reveal','mosaic','wall','end'];
+const navScreens=['drop','mosaic','wall','end'];
+const tabFor={drop:'drop',mosaic:'mosaic',wall:'wall',end:'drop'};
+function show(id){
+  screens.forEach(s=>document.getElementById('s-'+s).classList.toggle('active',s===id));
+  const nav=document.getElementById('nav'); const on=navScreens.includes(id); nav.classList.toggle('show',on);
+  if(on) document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tabFor[id]));
+}
+function goTab(t){ clearInterval(window._mz); if(t==='mosaic') showMosaic(); else if(t==='wall'){renderWall();show('wall');} else show('drop'); }
+
+const prompts=["make something that shows how today felt","invent a creature that lives under your bed","design the worst possible flag","make the theme song for your day","what would your pet text you if it could?","show a place that doesn't exist but should"];
+document.getElementById('promptText').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+const heads=["Not one of these is good.<br>Every one of them is great.","Several crimes against art<br>were committed. Proud of all.","9 people. 3 minutes. Zero plan.","Made by panicking creatively.<br>Respect.","Art historians will<br>never recover."];
+
+/* ---- MAKE ---- */
+let tool='draw',drawn=false,typed=false,hasPhoto=false;
+const cv=document.getElementById('canvas'),wb=document.getElementById('writeBox'),hint=document.getElementById('hint');
+const photoInput=document.getElementById('photoInput'),recUI=document.getElementById('recUI');
+let ctx;
+function fitCanvas(){const r=cv.parentElement.getBoundingClientRect();cv.width=r.width;cv.height=r.height;
+  ctx=cv.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#FF2E88';}
+function setTool(t){
+  if(tool==='sing'&&t!=='sing'){ cancelRec(); }
+  tool=t;
+  document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+  wb.style.display = t==='write'?'block':'none';
+  recUI.style.display = t==='sing'?'flex':'none';
+  if(t==='write'){hint.textContent='';wb.focus();}
+  else if(t==='photo'){ if(!hasPhoto){hint.textContent='📷 pick or snap a photo…';photoInput.click();} else {setTool('draw');return;} }
+  else if(t==='sing'){ hint.textContent=''; startRec(); }
+  else hint.textContent=(drawn||hasPhoto)?'':'draw anything ↑';
+}
+/* photo → canvas you scribble on */
+photoInput.addEventListener('change',e=>{const f=e.target.files[0];
+  if(!f){hint.textContent='no photo — tap 📷 again or just draw';setTool('draw');return;}
+  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{fitCanvas();
+    const cw=cv.width,ch=cv.height,ir=img.width/img.height,cr=cw/ch;let dw,dh,dx,dy;
+    if(ir>cr){dh=ch;dw=ch*ir;dx=(cw-dw)/2;dy=0;}else{dw=cw;dh=cw/ir;dx=0;dy=(ch-dh)/2;}
+    ctx.drawImage(img,dx,dy,dw,dh);hasPhoto=true;drawn=true;tool='draw';
+    document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool==='draw'));
+    hint.textContent='now scribble on it ✏️';setTimeout(()=>{if(tool==='draw')hint.textContent='';},1400);};img.src=rd.result;};
+  rd.readAsDataURL(f);});
+/* drawing */
+let painting=false,lx,ly;
+function pos(e){const r=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[p.clientX-r.left,p.clientY-r.top];}
+function down(e){if(tool!=='draw')return;painting=true;[lx,ly]=pos(e);drawn=true;hint.textContent='';e.preventDefault();}
+function move(e){if(!painting||tool!=='draw')return;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();[lx,ly]=[x,y];e.preventDefault();}
+function up(){painting=false;}
+cv.addEventListener('mousedown',down);cv.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+cv.addEventListener('touchstart',down,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',up);
+wb.addEventListener('input',()=>{typed=wb.value.trim().length>0;});
+
+/* ---- MIC ---- */
+let mediaRec=null,audioChunks=[],audioURL=null,recStream=null,pendingLock=false,recIv=null,recSec=0;
+async function startRec(){
+  audioURL=null;recSec=0;document.getElementById('recTime').textContent='0:00';
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec=new MediaRecorder(recStream);audioChunks=[];
+    mediaRec.ondataavailable=ev=>audioChunks.push(ev.data);
+    mediaRec.onstop=()=>{const blob=new Blob(audioChunks,{type:mediaRec.mimeType||'audio/webm'});audioURL=URL.createObjectURL(blob);
+      if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}
+      if(pendingLock){pendingLock=false;finalizeCreation();}};
+    mediaRec.start();
+    clearInterval(recIv);recIv=setInterval(()=>{recSec++;const m=Math.floor(recSec/60),s=String(recSec%60).padStart(2,'0');document.getElementById('recTime').textContent=`${m}:${s}`;},1000);
+  }catch(err){ recUI.style.display='none'; hint.textContent='🎤 mic blocked — allow mic access (or use http://localhost), or pick another tool'; }
+}
+function cancelRec(){clearInterval(recIv);pendingLock=false;if(mediaRec&&mediaRec.state==='recording'){try{mediaRec.onstop=()=>{if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}};mediaRec.stop();}catch(e){}}audioURL=null;}
+function stopRec(){clearInterval(recIv);if(mediaRec&&mediaRec.state==='recording')mediaRec.stop();}
+
+/* timer */
+let t=180,iv=null;
+function startMake(){
+  show('make');fitCanvas();
+  drawn=false;typed=false;hasPhoto=false;wb.value='';photoInput.value='';audioURL=null;cancelRec();
+  tool='draw';document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool==='draw'));
+  wb.style.display='none';recUI.style.display='none';hint.textContent='draw anything ↑';
+  ctx.clearRect(0,0,cv.width,cv.height);
+  t=180;renderTime();clearInterval(iv);
+  iv=setInterval(()=>{t--;renderTime();if(t<=0){clearInterval(iv);lockIt();}},1000);
+}
+function renderTime(){const m=Math.floor(t/60),s=String(t%60).padStart(2,'0');document.getElementById('time').textContent=`${m}:${s}`;document.getElementById('timer').classList.toggle('warn',t<=15);}
+
+/* ---- LOCK ---- */
+let myCreation=null, myWall=[
+  {type:'emoji',data:'🌈'},{type:'text',data:'monday is a fake construct'},
+  {type:'emoji',data:'👾'},{type:'emoji',data:'🎵'},{type:'emoji',data:'🐱'}
+];
+function lockIt(){
+  if(tool==='sing'&&mediaRec&&mediaRec.state==='recording'){pendingLock=true;stopRec();return;}
+  finalizeCreation();
+}
+function finalizeCreation(){
+  clearInterval(iv);
+  if(tool==='write'&&typed)myCreation={type:'text',data:wb.value.trim()};
+  else if(drawn||hasPhoto)myCreation={type:'img',data:cv.toDataURL()};
+  else if(tool==='sing'&&audioURL)myCreation={type:'audio',data:audioURL};
+  else myCreation={type:'emoji',data:'🫥'};
+  myWall.unshift(myCreation);
+  renderLock();show('lock');
+}
+function fillTile(el,cr,opts){ // opts: {mine}
+  el.innerHTML='';
+  if(cr.type==='img'){const i=new Image();i.src=cr.data;el.appendChild(i);}
+  else if(cr.type==='text'){const d=document.createElement('div');d.className='mtxt';d.style.color=opts&&opts.lightTxt?'#fff':'#1d1b1a';d.textContent='“'+cr.data+'”';el.appendChild(d);}
+  else if(cr.type==='audio'){el.classList.add('playable');el.innerHTML='<div style="font-size:30px">🎤▶</div>';el.onclick=()=>{new Audio(cr.data).play();};}
+  else el.innerHTML='<div style="font-size:30px">'+cr.data+'</div>';
+}
+function renderLock(){
+  const th=document.getElementById('lockThumb');th.style.background=myCreation.type==='audio'?'var(--pop3)':'#fff';
+  if(myCreation.type==='img'){th.innerHTML='';const i=new Image();i.src=myCreation.data;th.appendChild(i);}
+  else if(myCreation.type==='text'){th.innerHTML='<div class="txt">“'+myCreation.data+'”</div>';}
+  else if(myCreation.type==='audio'){th.innerHTML='<div style="font-size:60px">🎤▶</div>';th.onclick=()=>{new Audio(myCreation.data).play();};}
+  else th.innerHTML='<div style="font-size:64px">'+myCreation.data+'</div>';
+}
+
+/* ---- REVEAL ---- */
+const seed=[
+  {bg:'var(--pop2)',c:'🐱',cap:'my cat as a villain'},{bg:'var(--pop5)',c:'🌧️',cap:'rainy brain'},
+  {bg:'var(--pop6)',type:'mtxt',c:'a door that only opens when you stop trying'},{bg:'var(--pop3)',c:'🎵',cap:'hummed it once'},
+  {bg:'var(--splat)',c:'👾',cap:'bed monster (friendly)'},{bg:'#7a6cf0',c:'✏️',cap:'5 stick people'},
+  {bg:'#0aa3c2',type:'mtxt',c:'today felt like a tab i forgot to close'},{bg:'var(--pop4)',c:'🚩',cap:'worst flag ever'}];
+function showReveal(){
+  document.getElementById('revHead').innerHTML=heads[Math.floor(Math.random()*heads.length)];
+  const g=document.getElementById('grid');g.innerHTML='';
+  const mine=document.createElement('div');mine.className='tile mine';mine.style.background=myCreation.type==='audio'?'var(--pop3)':'#fff';
+  fillTile(mine,myCreation);mine.innerHTML+='<span class="youBadge">YOU</span>';
+  if(myCreation.type==='audio')mine.onclick=()=>{new Audio(myCreation.data).play();};
+  g.appendChild(mine);
+  seed.forEach(s=>{const el=document.createElement('div');el.className='tile';el.style.background=s.bg;
+    el.innerHTML=s.type==='mtxt'?'<div class="mtxt">“'+s.c+'”</div>':s.c+'<span class="cap">'+s.cap+'</span>';g.appendChild(el);});
+  felt=0;document.querySelectorAll('.react').forEach(r=>r.classList.remove('on'));
+  document.getElementById('feltline').textContent="tap how the wall hit you — you can't like these";
+  show('reveal');
+}
+let felt=0;
+document.querySelectorAll('.react').forEach(r=>{r.onclick=()=>{r.classList.toggle('on');felt=document.querySelectorAll('.react.on').length;
+  document.getElementById('feltline').textContent=felt?`${6+felt} people felt something about today's splotch`:"tap how the wall hit you — you can't like these";};});
+
+/* ---- WALL (You / library) ---- */
+const wallColors=['var(--pop2)','var(--pop4)','var(--splat)','var(--pop5)','var(--pop3)','var(--pop6)'];
+function renderWall(){
+  const g=document.getElementById('wallGrid');g.innerHTML='';
+  document.getElementById('wallSub').textContent=`${myWall.length} things made · keep the pile growing`;
+  myWall.forEach((cr,i)=>{const el=document.createElement('div');el.className='tile';
+    el.style.background = cr.type==='img'?'#fff':(cr.type==='text'?wallColors[i%wallColors.length]:cr.type==='audio'?'var(--pop3)':wallColors[i%wallColors.length]);
+    fillTile(el,cr,{lightTxt:cr.type==='text'});g.appendChild(el);});
+}
+
+/* ---- MOSAIC ---- */
+const MASK=["...XXX...XXX...","..XXXXX.XXXXX..",".XXXXXXXXXXXXX.",".XXXXXXXXXXXXX.","XXXXXXXXXXXXXXX","XXXXXXXXXXXXXXX",".XXXXXXXXXXXXX.",".XXXXXXXXXXXXX.","..XXXXXXXXXXX..","...XXXXXXXXX...","....XXXXXXX....",".....XXXXX.....","......XXX......"];
+const COLS=15,ROWS=MASK.length;
+const memo=['🐱','🌧️','👾','🎵','🚩','✏️','🌈','💀','🛸','🍕','⭐','🦴','🔥','🐛','🌙'];
+const mcolors=['#FF2E88','#6C4CF1','#00B7E0','#FFB100','#19C37D','#FF6B3D','#ff7ab6'];
+let cells=[],inMaskOrder=[],outMaskCells=[],mineIdx=-1,mosaicBuilt=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+function buildMosaic(){const m=document.getElementById('mosaic');m.innerHTML='';cells=[];inMaskOrder=[];outMaskCells=[];let idx=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const el=document.createElement('div');el.className='mcell';m.appendChild(el);
+    const inMask=MASK[r][c]==='X';cells.push({el,inMask,painted:false,npainted:false});(inMask?inMaskOrder:outMaskCells).push(idx);idx++;}
+  shuffle(inMaskOrder);mineIdx=inMaskOrder[Math.floor(inMaskOrder.length*0.5)];mosaicBuilt=true;}
+function renderMosaic(pct){
+  if(!mosaicBuilt)buildMosaic();
+  const fillN=Math.max(1,Math.floor(inMaskOrder.length*pct/100));
+  inMaskOrder.forEach((ci,i)=>{const cell=cells[ci],on=i<fillN;cell.el.classList.toggle('on',on);
+    if(on&&!cell.painted){cell.el.style.background=mcolors[ci%mcolors.length];if(ci%2===0)cell.el.textContent=memo[ci%memo.length];cell.painted=true;}});
+  const mc=cells[mineIdx];mc.el.classList.add('on','mine');mc.el.style.background='#fff';if(!mc.painted){mc.el.textContent='🙂';mc.painted=true;}
+  outMaskCells.forEach((ci,i)=>{const cell=cells[ci];const showNoise=pct<35&&(i%5===0)&&(i/outMaskCells.length<(35-pct)/35);
+    cell.el.classList.toggle('on',showNoise);cell.el.classList.toggle('noise',showNoise);
+    if(showNoise&&!cell.npainted){cell.el.style.background=mcolors[i%mcolors.length];cell.npainted=true;}if(!showNoise)cell.el.style.background='#efe4d7';});
+  const ppl=Math.round(3+1480*Math.pow(pct/100,1.35));document.getElementById('pcount').textContent=ppl.toLocaleString();
+  document.getElementById('mosaicSub').textContent=pct<25?"just a scatter so far… (the pink one's yours)":pct<70?"taking shape — keep watching":"❤  we made this together today";
+}
+function showMosaic(){buildMosaic();const sl=document.getElementById('peopleSlider');sl.value=3;renderMosaic(3);show('mosaic');
+  let p=3;clearInterval(window._mz);window._mz=setInterval(()=>{p+=2;if(p>=76){p=76;clearInterval(window._mz);}sl.value=p;renderMosaic(p);},55);}
+document.getElementById('peopleSlider').addEventListener('input',e=>{clearInterval(window._mz);renderMosaic(+e.target.value);});
+
+/* ---- render the Splat characters (real art) ---- */
+const SPLAT_IMG={happy:'assets/hero.png',teary:'assets/teary.png',dead:'assets/dead.png',mind:'assets/mind.png',heart:'assets/heart.png',redo:'assets/redo.png'};
+document.getElementById('heroSplat').innerHTML='<img src="'+SPLAT_IMG.happy+'" alt="Splat">';
+/* floating hearts + sparkles around the hero */
+const heartSVG='<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9C1 8.5 3 5 6.5 5 9 5 12 8 12 8s3-3 5.5-3C21 5 23 8.5 21.3 12 19 16.4 12 21 12 21z" fill="#FF2E88"/></svg>';
+const sparkSVG='<svg viewBox="0 0 24 24"><path d="M12 1l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#FFB100"/></svg>';
+const floats=[['8%','.0s',heartSVG],['82%','.5s',heartSVG],['24%','1.1s',sparkSVG],['68%','1.7s',sparkSVG],['46%','2.3s',heartSVG]];
+document.getElementById('floaties').innerHTML=floats.map(f=>'<div class="floaty" style="left:'+f[0]+';bottom:18%;animation-delay:'+f[1]+'">'+f[2]+'</div>').join('');
+/* meet the splats — named cast (label colour matches the actual art) */
+const CAST=[
+  ['happy','Pinky','HAPPY','var(--splat)'],
+  ['teary','Drip','TEARY','var(--pop2)'],
+  ['dead','Blip','DEAD-EYED','var(--pop5)'],
+  ['heart','Lovey','IN-LOVE','var(--pop3)'],
+  ['mind','Boom','MIND-BLOWN','var(--pop4)'],
+  ['redo','Spark','INSPIRED','var(--pop6)']
+];
+document.getElementById('splatsRow').innerHTML=CAST.map((c,i)=>
+  '<div class="splatCard"><div class="ch" style="animation-delay:'+(i*0.18)+'s"><img src="'+SPLAT_IMG[c[0]]+'" alt="'+c[1]+'"></div>'
+  +'<span class="nm" style="background:'+c[3]+'">'+c[1]+'</span><span class="cap">'+c[2]+'</span></div>').join('');
+document.querySelectorAll('.react').forEach(b=>{ b.innerHTML='<img src="'+SPLAT_IMG[b.dataset.e]+'" alt="">'; });
+
+function showEnd(){clearInterval(window._mz);show('end');}
+function replay(){clearInterval(window._mz);cancelRec();show('drop');}
+window.addEventListener('resize',()=>{if(document.getElementById('s-make').classList.contains('active'))fitCanvas();});
+</script>
+</body>
+</html>
