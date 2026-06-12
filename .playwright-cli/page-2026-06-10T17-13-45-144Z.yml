@@ -1,0 +1,21 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - img "timer and dare" [ref=e4]
+    - button "Back" [ref=e5] [cursor=pointer]
+    - generic [ref=e7]: 3:00
+  - generic [ref=e8]:
+    - generic: draw anything ↑
+  - generic [ref=e10]:
+    - button "brush" [ref=e12] [cursor=pointer]:
+      - img [ref=e13]
+    - generic [ref=e23]:
+      - button "STICKERS" [ref=e24] [cursor=pointer]: STICKERS
+      - button "T TEXT" [ref=e26] [cursor=pointer]:
+        - generic [ref=e28]: T
+        - text: TEXT
+      - button "UNDO" [ref=e29] [cursor=pointer]:
+        - img [ref=e31]
+        - text: UNDO
+      - button "SPLAT IT. →" [ref=e33] [cursor=pointer]:
+        - text: SPLAT IT.
+        - generic [ref=e34]: →

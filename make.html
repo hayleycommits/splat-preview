@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Splat — Make</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#FCF7EC;--ink:#161514;--splat:#FF3D7F;--mk:'Permanent Marker',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;}
+
+  /* header: timer + dare bar (hand-drawn, untouched) */
+  .header{position:relative;flex:none;}
+  .header img{width:100%;display:block;}
+  .hot{position:absolute;cursor:pointer;background:transparent;border:none;}
+  .hot.back{left:3%;top:14%;width:16%;height:62%;}
+
+  /* LIVE 3:00 TIMER — covers the baked-in pill, replicates its hand-drawn style */
+  .timer{position:absolute;left:34%;top:18%;width:29%;height:50%;background:#FCF7EC;
+    display:flex;align-items:center;justify-content:center;}
+  .timer .pill{width:100%;height:100%;background:#fff;border:4px solid var(--ink);border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2',var(--mk);font-weight:800;font-size:30px;color:var(--ink);letter-spacing:1px;}
+  .timer.low .pill{border-color:var(--splat);color:var(--splat);animation:tick .5s infinite alternate;}
+  @keyframes tick{from{transform:scale(1);}to{transform:scale(1.06);}}
+
+  /* CANVAS — strokes, stickers, text, photo base */
+  .canvasWrap{flex:1;min-height:0;margin:8px 16px 0;border-radius:16px;overflow:hidden;
+    background:#fff;box-shadow:0 4px 0 #e6dcc8,0 10px 22px rgba(0,0,0,.06);position:relative;}
+  #pad{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;}
+  .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#cabfa9;font-family:var(--mk);font-size:20px;pointer-events:none;letter-spacing:.5px;}
+  /* inline text entry — typed straight on the canvas */
+  #txtIn{position:absolute;display:none;background:transparent;border:none;outline:2px dashed rgba(255,61,127,.5);
+    border-radius:6px;font-family:var(--mk);font-size:26px;padding:2px 6px;min-width:40px;max-width:80%;
+    color:var(--splat);text-align:center;}
+  /* sound badge on the canvas corner */
+  .sndBadge{position:absolute;right:10px;top:10px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;
+    box-shadow:2px 3px 0 var(--ink);padding:5px 10px;font-family:var(--mk);font-size:13px;display:none;
+    align-items:center;gap:6px;cursor:pointer;z-index:4;}
+  .sndBadge .x{font-weight:bold;color:var(--splat);padding:0 2px;}
+
+  /* TOOLBAR */
+  .bar{flex:none;display:flex;flex-direction:column;gap:12px;padding:12px 16px 18px;}
+  .palette{display:flex;align-items:center;gap:10px;}
+  .brushBtn{width:40px;height:40px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;flex:none;box-shadow:2px 3px 0 var(--ink);cursor:pointer;}
+  .dots{display:flex;gap:10px;align-items:center;flex:1;justify-content:center;}
+  .dot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid rgba(0,0,0,.12);}
+  .dot.on{outline:2.5px solid var(--ink);outline-offset:3px;}
+
+  .tools{display:flex;align-items:center;gap:4px;}
+  .toolBtn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-family:system-ui;font-size:8px;font-weight:900;letter-spacing:.2px;color:var(--ink);position:relative;}
+  .toolBtn .ic{width:34px;height:34px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;box-shadow:2px 3px 0 var(--ink);}
+  .toolBtn .ic img{width:60%;height:60%;object-fit:contain;}
+  .toolBtn .ic svg{width:19px;height:19px;}
+  .toolBtn.rec .ic{border-color:var(--splat);animation:tick .5s infinite alternate;}
+  .toolBtn.rec .ic svg{stroke:var(--splat);}
+  .splatBtn{margin-left:auto;background:var(--splat);color:#fff;border:none;border-radius:15px;padding:9px 12px;
+    font-family:var(--mk);font-size:14px;cursor:pointer;box-shadow:0 5px 0 #c41f5c;white-space:nowrap;
+    display:flex;flex-direction:column;align-items:center;line-height:1;}
+  .splatBtn .arr{font-size:13px;margin-top:2px;}
+
+  /* STICKER TRAY — the real sticker sheet, sliced */
+  .tray{position:absolute;left:14px;right:14px;bottom:118px;background:#fff;border:2.5px solid var(--ink);
+    border-radius:16px;box-shadow:3px 4px 0 var(--ink);padding:12px;display:none;z-index:5;
+    grid-template-columns:repeat(5,1fr);gap:10px;max-height:300px;overflow-y:auto;}
+  .tray.open{display:grid;}
+  .tray img{width:100%;height:52px;object-fit:contain;cursor:pointer;border-radius:8px;padding:2px;}
+  .tray img:hover{background:#fdeef4;}
+</style></head>
+<body>
+  <div class="phone">
+    <div class="header">
+      <img src="pages-ref/make-header.png?a2" alt="timer and dare">
+      <button class="hot back" onclick="location.href='home.html?r2'" aria-label="Back"></button>
+      <div class="timer" id="timer"><div class="pill" id="timerText">3:00</div></div>
+    </div>
+
+    <div class="canvasWrap">
+      <canvas id="pad"></canvas>
+      <div class="hint" id="hint">draw anything ↑</div>
+      <input id="txtIn" type="text" maxlength="40" placeholder="type…">
+      <div class="sndBadge" id="sndBadge"><span>▶ sound</span><span class="x" id="sndDel">✕</span></div>
+    </div>
+
+    <div class="bar">
+      <div class="palette">
+        <button class="brushBtn" aria-label="brush">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z" fill="none" stroke="#161514" stroke-width="2"/></svg>
+        </button>
+        <div class="dots" id="dots">
+          <span class="dot on" data-c="#FF3D7F" style="background:#FF3D7F"></span>
+          <span class="dot" data-c="#6C42E8" style="background:#6C42E8"></span>
+          <span class="dot" data-c="#16A6E0" style="background:#16A6E0"></span>
+          <span class="dot" data-c="#16B866" style="background:#16B866"></span>
+          <span class="dot" data-c="#FFB200" style="background:#FFB200"></span>
+          <span class="dot" data-c="#FF6A2C" style="background:#FF6A2C"></span>
+          <span class="dot" data-c="#161514" style="background:#161514"></span>
+        </div>
+      </div>
+
+      <div class="tools">
+        <button class="toolBtn" id="stickersBtn" onclick="toggleStickers()">
+          <span class="ic"><img src="assets/stickers/s05.png" alt="" onerror="this.src='assets/hero.png'"></span>STICKERS
+        </button>
+        <button class="toolBtn" onclick="startText()">
+          <span class="ic"><span style="font-family:var(--mk);font-size:22px">T</span></span>TEXT
+        </button>
+        <button class="toolBtn" onclick="pickPhoto()">
+          <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="#161514" stroke-width="2"/><path d="M8 7l2-3h4l2 3" fill="none" stroke="#161514" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="#161514" stroke-width="2"/></svg></span>PHOTO
+        </button>
+        <button class="toolBtn" id="soundBtn" onclick="soundTap()">
+          <span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="#161514" stroke-width="2"/><path d="M6 11a6 6 0 0012 0M12 17v3" fill="none" stroke="#161514" stroke-width="2" stroke-linecap="round"/></svg></span><span id="soundLbl">SOUND</span>
+        </button>
+        <button class="toolBtn" onclick="undo()">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M9 7L5 11l4 4M5 11h9a4 4 0 010 8h-2" fill="none" stroke="#161514" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>UNDO
+        </button>
+        <button class="splatBtn" onclick="splatIt()">SPLAT IT.<span class="arr">→</span></button>
+      </div>
+    </div>
+
+    <div class="tray" id="tray"></div>
+    <input type="file" id="photoIn" accept="image/*" style="display:none">
+  </div>
+
+<script>
+// =================== state ===================
+const pad=document.getElementById('pad'), hint=document.getElementById('hint'), txtIn=document.getElementById('txtIn');
+const ctx=pad.getContext('2d');
+let color='#FF3D7F', actions=[], cur=null, audio=null;     // audio = dataURL of recorded clip
+let drawing=false, dragging=null;                           // dragging = {a, dx, dy}
+let selected=null, resizing=null;                           // selected sticker/text shows a resize handle
+const imgCache={};
+const DRAFT='splat.draft';
+
+function getImg(src){
+  if(!imgCache[src]){ const im=new Image(); im.src=src; im.onload=redraw; imgCache[src]=im; }
+  return imgCache[src];
+}
+
+// =================== draft persistence ===================
+let saveT=null;
+function saveDraft(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    try{
+      localStorage.setItem(DRAFT, JSON.stringify({actions, audio, remaining, ts:Date.now()}));
+      localStorage.setItem(DRAFT+'.thumb', thumb());
+    }catch(e){/* quota — keep going un-persisted */}
+  }, 400);
+}
+function thumb(){
+  try{
+    const r=pad.getBoundingClientRect();
+    const t=document.createElement('canvas'); t.width=150; t.height=Math.round(150*r.height/r.width);
+    const tc=t.getContext('2d'); tc.fillStyle='#fff'; tc.fillRect(0,0,t.width,t.height);
+    tc.scale(t.width/r.width, t.width/r.width);
+    for(const a of actions) drawAction(tc,a,r);
+    return t.toDataURL('image/jpeg',.7);
+  }catch(e){ return ''; }
+}
+function clearDraft(){ localStorage.removeItem(DRAFT); localStorage.removeItem(DRAFT+'.thumb'); }
+
+// restore — coming back within the 3 minutes keeps your make
+let remaining=180;
+try{
+  const d=JSON.parse(localStorage.getItem(DRAFT));
+  if(d && d.actions && d.actions.length){
+    actions=d.actions; audio=d.audio||null;
+    remaining=(typeof d.remaining==='number' && d.remaining>0) ? d.remaining : 180;
+    hint.style.display='none';
+    actions.forEach(a=>{ if(a.src) getImg(a.src); });
+  }
+}catch(e){}
+
+// =================== canvas ===================
+function fit(){
+  const r=pad.getBoundingClientRect(), dpr=devicePixelRatio||1;
+  pad.width=r.width*dpr; pad.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  redraw();
+}
+function pos(e){
+  const r=pad.getBoundingClientRect();
+  const t=e.touches?e.touches[0]:e;
+  return {x:t.clientX-r.left, y:t.clientY-r.top};
+}
+function drawAction(c,a,r){
+  r=r||pad.getBoundingClientRect();
+  if(a.type==='photo'){
+    const im=getImg(a.src);
+    if(im.complete&&im.naturalWidth){
+      // cover the canvas
+      const s=Math.max(r.width/im.naturalWidth, r.height/im.naturalHeight);
+      const w=im.naturalWidth*s, h=im.naturalHeight*s;
+      c.drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h);
+    }
+  }else if(a.type==='stroke'){
+    c.strokeStyle=a.color; c.lineWidth=4; c.lineCap='round'; c.lineJoin='round';
+    c.beginPath();
+    a.pts.forEach((p,i)=> i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));
+    c.stroke();
+  }else if(a.type==='sticker'){
+    const im=getImg(a.src);
+    if(im.complete&&im.naturalWidth){
+      const w=a.s, h=a.s*im.naturalHeight/im.naturalWidth;
+      c.drawImage(im, a.x-w/2, a.y-h/2, w, h);
+    }
+  }else if(a.type==='text'){
+    c.fillStyle=a.color; c.font=(a.size||26)+"px 'Permanent Marker',cursive"; c.textAlign='center';
+    c.fillText(a.str, a.x, a.y);
+  }
+}
+function bboxOf(a){
+  if(a.type==='sticker'){
+    const im=getImg(a.src);
+    const w=a.s, h=(im.naturalWidth? a.s*im.naturalHeight/im.naturalWidth : a.s);
+    return {x:a.x-w/2, y:a.y-h/2, w, h};
+  }
+  if(a.type==='text'){
+    const size=a.size||26;
+    ctx.font=size+"px 'Permanent Marker',cursive";
+    const w=Math.max(ctx.measureText(a.str).width, 30);
+    return {x:a.x-w/2, y:a.y-size*0.95, w, h:size*1.2};
+  }
+  return null;
+}
+// resize-handle position — clamped INSIDE the canvas so edge stickers stay resizable
+function handlePos(bb){
+  const r=pad.getBoundingClientRect();
+  return {
+    x: Math.min(Math.max(bb.x+bb.w+6, 14), r.width-14),
+    y: Math.min(Math.max(bb.y+bb.h+6, 14), r.height-14)
+  };
+}
+function redraw(){
+  const r=pad.getBoundingClientRect();
+  ctx.clearRect(0,0,r.width,r.height);
+  const all = cur?[...actions,cur]:actions;
+  for(const a of all) drawAction(ctx,a,r);
+  // selection box + resize handle (never baked into exports — splatIt deselects first)
+  if(selected && actions.includes(selected)){
+    const bb=bboxOf(selected);
+    if(bb){
+      const hp=handlePos(bb);
+      ctx.save();
+      ctx.strokeStyle='#FF3D7F'; ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
+      ctx.strokeRect(bb.x-6, bb.y-6, bb.w+12, bb.h+12);
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(hp.x, hp.y, 11, 0, Math.PI*2);
+      ctx.fillStyle='#FF3D7F'; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+      // little ⤢ arrows on the handle
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.6;
+      const hx=hp.x, hy=hp.y;
+      ctx.beginPath(); ctx.moveTo(hx-4,hy-4); ctx.lineTo(hx+4,hy+4);
+      ctx.moveTo(hx+1,hy+4); ctx.lineTo(hx+4,hy+4); ctx.lineTo(hx+4,hy+1);
+      ctx.moveTo(hx-1,hy-4); ctx.lineTo(hx-4,hy-4); ctx.lineTo(hx-4,hy-1);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+// hit-test stickers & text (topmost first) for dragging
+// generous boxes — a grab that misses falls back to DRAWING, which paints a
+// stroke under the drag (the "trail"), so err well on the side of grabbing
+function hit(p){
+  for(let i=actions.length-1;i>=0;i--){
+    const a=actions[i];
+    if(a.type==='sticker'){
+      const im=getImg(a.src), h=(im.naturalWidth? a.s*im.naturalHeight/im.naturalWidth : a.s);
+      const hw=Math.max(a.s,56)/2+10, hh=Math.max(h,56)/2+10;
+      if(Math.abs(p.x-a.x)<hw && Math.abs(p.y-a.y)<hh) return a;
+    }else if(a.type==='text'){
+      ctx.font=(a.size||26)+"px 'Permanent Marker',cursive";
+      const w=ctx.measureText(a.str).width;
+      const hw=Math.max(w,56)/2+10;
+      if(Math.abs(p.x-a.x)<hw && p.y>a.y-(a.size||26)-14 && p.y<a.y+20) return a;
+    }
+  }
+  return null;
+}
+
+function start(e){
+  if(txtIn.style.display==='block'){ commitText(); return; }
+  const p=pos(e);
+  // resize handle of the selected element? (handle wins over everything else)
+  if(selected && actions.includes(selected)){
+    const bb=bboxOf(selected);
+    if(bb){
+      const hp=handlePos(bb);
+      if(Math.hypot(p.x-hp.x, p.y-hp.y)<28){
+        // resize axis = the sticker's own corner direction (centre → corner),
+        // NOT the clamped handle — keeps drag-out=grow / drag-in=shrink everywhere
+        const cx=bb.x+bb.w/2, cy=bb.y+bb.h/2;
+        const dx=(bb.x+bb.w+6)-cx, dy=(bb.y+bb.h+6)-cy;
+        const len=Math.max(1, Math.hypot(dx,dy));
+        resizing={a:selected, px:p.x, py:p.y, ux:dx/len, uy:dy/len,
+          s0:selected.type==='sticker' ? selected.s : (selected.size||26)};
+        e.preventDefault(); return;
+      }
+    }
+  }
+  const a=hit(p);
+  if(a){ selected=a; dragging={a, dx:p.x-a.x, dy:p.y-a.y}; redraw(); e.preventDefault(); return; }
+  if(selected){ selected=null; redraw(); }   // tap empty canvas = deselect
+  drawing=true; cur={type:'stroke', color, pts:[p]}; hint.style.display='none'; e.preventDefault();
+}
+let rafPending=false;
+function scheduleRedraw(){
+  if(rafPending) return;
+  rafPending=true;
+  requestAnimationFrame(()=>{ rafPending=false; redraw(); });
+}
+function move(e){
+  if(resizing){
+    const p=pos(e);
+    // drag projected onto the corner direction: outward = grow, inward = shrink
+    const dd=(p.x-resizing.px)*resizing.ux + (p.y-resizing.py)*resizing.uy;
+    if(resizing.a.type==='sticker') resizing.a.s=Math.min(420, Math.max(28, resizing.s0+dd*1.5));
+    else resizing.a.size=Math.min(90, Math.max(13, resizing.s0+dd*0.4));
+    scheduleRedraw(); e.preventDefault(); return;
+  }
+  if(dragging){ const p=pos(e); dragging.a.x=p.x-dragging.dx; dragging.a.y=p.y-dragging.dy; scheduleRedraw(); e.preventDefault(); return; }
+  if(!drawing)return; cur.pts.push(pos(e)); scheduleRedraw(); e.preventDefault();
+}
+function end(){
+  if(resizing){ resizing=null; saveDraft(); return; }
+  if(dragging){ dragging=null; saveDraft(); return; }
+  if(!drawing)return; drawing=false;
+  if(cur&&cur.pts.length>1){ actions.push(cur); saveDraft(); }
+  cur=null; redraw();
+}
+function undo(){
+  const popped=actions.pop();
+  if(popped===selected) selected=null;
+  if(!actions.length)hint.style.display='flex';
+  redraw(); saveDraft();
+}
+
+// =================== stickers — instant + draggable ===================
+const STICKER_V='v6';   // bump to bust Chrome's image cache when stickers are re-cut
+fetch('assets/stickers/manifest.json?'+STICKER_V).then(r=>r.json()).then(names=>{
+  document.getElementById('tray').innerHTML =
+    names.map(n=>`<img src="assets/stickers/${n}?${STICKER_V}" data-s="assets/stickers/${n}?${STICKER_V}" alt="sticker">`).join('');
+}).catch(()=>{});
+function toggleStickers(){ document.getElementById('tray').classList.toggle('open'); }
+document.getElementById('tray').addEventListener('click',e=>{
+  const im=e.target.closest('img[data-s]'); if(!im)return;
+  const r=pad.getBoundingClientRect();
+  // drop it straight on the canvas, slightly jittered — selected, so the resize handle shows
+  const a={type:'sticker', src:im.dataset.s,
+    x:r.width/2+(Math.random()*40-20), y:r.height/2+(Math.random()*40-20), s:96};
+  actions.push(a); selected=a;
+  getImg(im.dataset.s);
+  document.getElementById('tray').classList.remove('open');
+  hint.style.display='none'; redraw(); saveDraft();
+});
+
+// =================== text — typed straight on the canvas ===================
+function startText(){
+  const r=pad.getBoundingClientRect();
+  txtIn.style.display='block';
+  txtIn.style.left=(r.width/2-80)+'px';
+  txtIn.style.top=(r.height/2-22)+'px';
+  txtIn.style.color=color;
+  txtIn.value='';
+  setTimeout(()=>txtIn.focus(),0);
+}
+function commitText(){
+  const v=txtIn.value.trim();
+  if(v){
+    const x=txtIn.offsetLeft+txtIn.offsetWidth/2, y=txtIn.offsetTop+30;
+    const a={type:'text', str:v, color, x, y, size:26};
+    actions.push(a); selected=a;
+    hint.style.display='none'; saveDraft();
+  }
+  txtIn.style.display='none'; txtIn.value=''; redraw();
+}
+txtIn.addEventListener('keydown',e=>{ if(e.key==='Enter') commitText(); if(e.key==='Escape'){txtIn.style.display='none';} });
+txtIn.addEventListener('blur',()=>{ if(txtIn.style.display==='block') commitText(); });
+
+// =================== photo — snap then scribble ===================
+function pickPhoto(){ document.getElementById('photoIn').click(); }
+document.getElementById('photoIn').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      // downscale to canvas-ish size so localStorage stays happy
+      const r=pad.getBoundingClientRect();
+      const s=Math.max(r.width/im.naturalWidth, r.height/im.naturalHeight);
+      const t=document.createElement('canvas');
+      t.width=Math.round(im.naturalWidth*s); t.height=Math.round(im.naturalHeight*s);
+      t.getContext('2d').drawImage(im,0,0,t.width,t.height);
+      const src=t.toDataURL('image/jpeg',.82);
+      // photo is the base layer — scribble over it
+      actions=actions.filter(a=>a.type!=='photo');
+      actions.unshift({type:'photo', src});
+      getImg(src); hint.style.display='none'; redraw(); saveDraft();
+    };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value='';
+});
+
+// =================== sound — record a clip ===================
+let rec=null, recChunks=[], recBusy=false, player=null;
+const soundBtn=document.getElementById('soundBtn'), soundLbl=document.getElementById('soundLbl');
+const sndBadge=document.getElementById('sndBadge');
+function refreshSnd(){ sndBadge.style.display = audio ? 'flex' : 'none'; }
+refreshSnd();
+async function soundTap(){
+  if(rec){ rec.stop(); return; }
+  if(recBusy) return;                     // mic still opening — ignore extra taps, one recording at a time
+  recBusy=true;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[];
+    rec=new MediaRecorder(stream);
+    const mime=rec.mimeType||'audio/webm';
+    rec.ondataavailable=e=>recChunks.push(e.data);
+    rec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const rd=new FileReader();
+      rd.onload=()=>{ audio=rd.result; rec=null; recBusy=false; soundBtn.classList.remove('rec'); soundLbl.textContent='SOUND'; refreshSnd(); saveDraft(); };
+      rd.readAsDataURL(new Blob(recChunks,{type:mime}));
+    };
+    rec.start();
+    soundBtn.classList.add('rec'); soundLbl.textContent='STOP';
+    const r=rec; setTimeout(()=>{ if(rec===r) r.stop(); }, 30000);   // 30s cap
+  }catch(e){
+    recBusy=false;
+    soundLbl.textContent='NO MIC'; setTimeout(()=>soundLbl.textContent='SOUND',1500);
+  }
+}
+sndBadge.addEventListener('click',e=>{
+  if(e.target.id==='sndDel'){ audio=null; if(player){player.pause(); player=null;} refreshSnd(); saveDraft(); return; }
+  if(!audio) return;
+  // one reusable player — replays reliably, never stacks
+  if(player){ player.pause(); }
+  player=new Audio(audio);
+  player.play().catch(()=>{});
+});
+
+// =================== SPLAT IT → splotch reveal ===================
+function splatIt(){
+  if(!actions.length) return;
+  stopTimer();
+  selected=null; redraw();        // never bake the selection box into the splotch
+  try{
+    const out=document.createElement('canvas');
+    out.width=pad.width; out.height=pad.height;
+    const oc=out.getContext('2d');
+    oc.fillStyle='#fff'; oc.fillRect(0,0,out.width,out.height);
+    oc.drawImage(pad,0,0);
+    localStorage.setItem('splat.current', JSON.stringify({img:out.toDataURL('image/png'), audio}));
+    clearDraft();
+  }catch(e){}
+  location.href='splotch.html?r2';
+}
+
+// =================== LIVE TIMER ===================
+let timerId=null;
+const timerEl=document.getElementById('timer'), timerText=document.getElementById('timerText');
+function showTime(){
+  const m=Math.floor(remaining/60), s=String(remaining%60).padStart(2,'0');
+  timerText.textContent=`${m}:${s}`;
+  if(remaining<=10) timerEl.classList.add('low');
+}
+function tick(){
+  remaining--;
+  showTime();
+  try{ const d=JSON.parse(localStorage.getItem(DRAFT)); if(d){ d.remaining=remaining; localStorage.setItem(DRAFT,JSON.stringify(d)); } }catch(e){}
+  if(remaining<=0){
+    stopTimer();
+    if(actions.length) splatIt();        // time's up — it ships as-is. that's the point.
+    else { clearDraft(); location.href='home.html?r2'; }
+  }
+}
+function stopTimer(){ if(timerId){clearInterval(timerId); timerId=null;} }
+showTime();
+timerId=setInterval(tick,1000);
+
+// =================== wiring ===================
+pad.addEventListener('mousedown',start); addEventListener('mousemove',move); addEventListener('mouseup',end);
+pad.addEventListener('touchstart',start,{passive:false}); pad.addEventListener('touchmove',move,{passive:false}); pad.addEventListener('touchend',end);
+document.getElementById('dots').addEventListener('click',e=>{
+  const d=e.target.closest('.dot'); if(!d)return;
+  document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on'));
+  d.classList.add('on'); color=d.dataset.c;
+});
+addEventListener('resize',fit); fit();
+if(actions.length) redraw();
+</script>
+</body></html>

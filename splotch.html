@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Splat — You made a Splotch!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F5EFE2;--ink:#161514;--splat:#FF3D7F;--mk:'Permanent Marker',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;}
+
+  /* flex:none + align-self stop the phone's flex layout stretching this box —
+     it must keep the art's exact aspect so hotspots sit ON the painted buttons */
+  .fit{flex:none;align-self:center;height:100%;max-height:100%;aspect-ratio:736/1591;max-width:100%;position:relative;}
+  .fit > img.screen{width:100%;height:100%;display:block;}
+
+  /* the user's real make, composited inside the hand-drawn frame */
+  .yourMake{position:absolute;left:9%;top:27%;width:76.8%;height:32.2%;
+    background:#fff;display:none;align-items:center;justify-content:center;overflow:hidden;}
+  .yourMake img{width:100%;height:100%;object-fit:contain;}
+  .playSnd{position:absolute;right:2%;bottom:2%;background:#fff;border:2.5px solid var(--ink);border-radius:999px;
+    box-shadow:2px 3px 0 var(--ink);padding:4px 12px;font-family:var(--mk);font-size:14px;cursor:pointer;display:none;}
+
+  .hot{position:absolute;cursor:pointer;background:transparent;border:none;border-radius:14px;}
+  .hot:active{background:rgba(255,61,127,.12);}
+  /* reaction row — pixel-measured against the art (splat + its label) */
+  .hot.r{top:65.8%;height:9.2%;width:15%;}
+  .hot.r1{left:4.5%;}  .hot.r2{left:20.5%;}  .hot.r3{left:39.5%;}  .hot.r4{left:57.5%;width:14.5%;}  .hot.r5{left:75.5%;width:14%;}
+  .hot.r.picked{outline:3px solid var(--splat);outline-offset:-3px;border-radius:18px;}
+  /* buttons — pixel-measured against the art */
+  .hot.wall {left:4%;   top:76.6%;width:53%;height:7.6%;}
+  .hot.share{left:59.5%;top:77.4%;width:30%;height:5.9%;}
+  .hot.tomorrow{left:13.5%;top:94.8%;width:63%;height:4.2%;}
+
+  /* reaction pop */
+  .pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.2);width:150px;height:150px;
+    pointer-events:none;opacity:0;}
+  .pop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.25));}
+  .pop.go{animation:popIn .7s cubic-bezier(.2,1.6,.4,1) forwards;}
+  @keyframes popIn{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg);}
+    35%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(6deg);}
+    60%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);}
+    80%{opacity:1;}
+    100%{opacity:0;transform:translate(-50%,-55%) scale(1.05);}
+  }
+
+  /* share chooser */
+  .sheet{position:absolute;inset:0;background:rgba(22,21,20,.45);display:none;align-items:flex-end;z-index:10;}
+  .sheet.open{display:flex;}
+  .sheetCard{width:100%;background:var(--bg);border-radius:24px 24px 0 0;border-top:3px solid var(--ink);
+    padding:20px 22px 30px;display:flex;flex-direction:column;gap:12px;}
+  .sheetCard h3{font-family:var(--mk);font-size:20px;letter-spacing:.5px;}
+  .sheetBtn{background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:2px 3px 0 var(--ink);
+    padding:13px;font-family:var(--mk);font-size:16px;cursor:pointer;text-align:left;}
+  .sheetBtn.pink{background:var(--splat);color:#fff;border-color:var(--splat);box-shadow:0 4px 0 #c41f5c;}
+  .sheetBtn small{display:block;font-family:system-ui;font-size:11px;font-weight:400;opacity:.65;margin-top:2px;}
+  .sheetClose{align-self:center;background:none;border:none;font-family:var(--mk);font-size:14px;cursor:pointer;opacity:.6;margin-top:2px;}
+</style></head>
+<body>
+  <div class="phone">
+    <div class="fit">
+      <img class="screen" src="pages-ref/splotch-screen.png?a2" alt="You made a Splotch!">
+
+      <div class="yourMake" id="yourMake"><img id="makeImg" alt="your splotch"></div>
+      <button class="playSnd" id="playSnd">▶ sound</button>
+
+      <!-- pop characters are cropped from THIS page's art, so what pops = what you pressed -->
+      <button class="hot r r1" data-react="loveit"   data-char="pages-ref/react-1.png?a3" aria-label="Love it"></button>
+      <button class="hot r r2" data-react="heckyes"  data-char="pages-ref/react-2.png?a3" aria-label="Heck yes"></button>
+      <button class="hot r r3" data-react="goodvibes"data-char="pages-ref/react-3.png?a3" aria-label="Good vibes"></button>
+      <button class="hot r r4" data-react="meh"      data-char="pages-ref/react-4.png?a3" aria-label="Meh"></button>
+      <button class="hot r r5" data-react="nottoday" data-char="pages-ref/react-5.png?a3" aria-label="Not today"></button>
+
+      <button class="hot wall"     onclick="addToWall()" aria-label="Add to wall"></button>
+      <button class="hot share"    onclick="openShare()" aria-label="Share it"></button>
+      <button class="hot tomorrow" onclick="location.href='home.html?r2'" aria-label="Try another tomorrow"></button>
+
+      <div class="pop" id="pop"><img id="popImg" alt=""></div>
+
+      <!-- share chooser -->
+      <div class="sheet" id="sheet" onclick="if(event.target===this)closeShare()">
+        <div class="sheetCard">
+          <h3>share your splotch</h3>
+          <button class="sheetBtn pink" onclick="downloadIt()">⬇ Download<small>save the PNG to your device</small></button>
+          <button class="sheetBtn" onclick="nativeShare()">↗ Share<small>send it anywhere — messages, socials, friends</small></button>
+          <button class="sheetClose" onclick="closeShare()">cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const CUR='splat.current', KEY='splat.wall';
+let reaction=null, img=null, audio=null;
+
+// parse current make — JSON {img,audio} (new) or bare dataURL string (legacy)
+try{
+  const raw=localStorage.getItem(CUR);
+  if(raw){
+    if(raw.startsWith('data:')) img=raw;
+    else { const o=JSON.parse(raw); img=o.img; audio=o.audio||null; }
+  }
+}catch(e){}
+if(img){
+  document.getElementById('makeImg').src = img;
+  document.getElementById('yourMake').style.display = 'flex';
+}
+if(audio) document.getElementById('playSnd').style.display='block';
+let player=null;
+document.getElementById('playSnd').addEventListener('click',()=>{
+  if(!audio) return;
+  if(player) player.pause();
+  player=new Audio(audio);
+  player.play().catch(()=>{});
+});
+
+document.querySelectorAll('.hot.r').forEach(b=>{
+  b.addEventListener('click',()=>{
+    reaction = b.dataset.react;
+    document.querySelectorAll('.hot.r').forEach(x=>x.classList.remove('picked'));
+    b.classList.add('picked');
+    const pop=document.getElementById('pop');
+    document.getElementById('popImg').src = b.dataset.char;
+    pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
+  });
+});
+
+function addToWall(){
+  if(img){
+    try{
+      const m=JSON.parse(localStorage.getItem(KEY)||'[]');
+      m.unshift({img, audio, example:false, reaction, ts:Date.now()});
+      localStorage.setItem(KEY, JSON.stringify(m.slice(0,50)));
+      localStorage.removeItem(CUR);
+    }catch(e){}
+  }
+  location.href='wall.html?r2';
+}
+
+// share chooser
+function openShare(){ if(img) document.getElementById('sheet').classList.add('open'); }
+function closeShare(){ document.getElementById('sheet').classList.remove('open'); }
+function downloadIt(){
+  const a=document.createElement('a'); a.href=img; a.download='splotch.png'; a.click();
+  closeShare();
+}
+async function nativeShare(){
+  try{
+    const blob = await (await fetch(img)).blob();
+    const file = new File([blob],'splotch.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'My Splotch', text:'made by me. chaos approved.'});
+      closeShare(); return;
+    }
+  }catch(e){}
+  downloadIt();   // no share sheet on this device — fall back to download
+}
+</script>
+</body></html>

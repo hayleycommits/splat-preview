@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Splat — Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F5EFE2;--ink:#161514;--splat:#FF3D7F;--hand:'Patrick Hand',cursive;--mk:'Permanent Marker',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;}
+
+  /* hand-drawn header (untouched) + live tab hotspots */
+  .headerWrap{position:relative;flex:none;}
+  .headerWrap img{width:100%;display:block;}
+  .tab{position:absolute;top:78%;height:19%;background:transparent;border:none;cursor:pointer;border-radius:999px;}
+  .tab.all{left:19%;width:18%;}
+  .tab.favs{left:38%;width:23%;}
+  .tab.drafts{left:62%;width:19%;}
+  .tab.on{outline:3px solid var(--splat);outline-offset:-1px;}
+
+  /* DATA-DRIVEN TILE GRID */
+  .grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);
+    gap:9px;padding:10px 12px 6px;align-content:start;}
+  .tile{position:relative;background:#fff;border-radius:10px;overflow:hidden;
+    box-shadow:0 2px 0 #e3d9c6,0 4px 9px rgba(0,0,0,.06);aspect-ratio:3/4;cursor:pointer;}
+  .tile img{width:100%;height:100%;object-fit:cover;display:block;}
+  .tile .fav{position:absolute;top:5px;right:6px;font-size:14px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));}
+  .tile .snd{position:absolute;bottom:5px;right:6px;font-size:12px;background:#fff;border-radius:999px;padding:1px 6px;border:1.5px solid var(--ink);}
+  .tile.draft{border:2.5px dashed var(--splat);}
+  .tile.draft .lbl{position:absolute;left:0;right:0;bottom:0;background:rgba(255,61,127,.9);color:#fff;
+    font-family:var(--hand);font-size:12px;text-align:center;padding:3px;}
+  .empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;padding:40px 10px;
+    color:#b7ab95;font-family:var(--hand);font-size:16px;text-align:center;}
+
+  /* banner strip (untouched art) with live + hotspot */
+  .bannerWrap{position:relative;flex:none;}
+  .banner{width:100%;display:block;}
+  .hot{position:absolute;cursor:pointer;background:transparent;border:none;}
+  .hot.plus{right:2%;top:8%;width:20%;height:84%;border-radius:50%;}
+
+  /* LIVE 4-TAB NAV */
+  .nav{display:flex;justify-content:space-around;align-items:center;background:var(--bg);
+    border-top:2px solid #e3d9c6;padding:8px 6px 16px;flex:none;}
+  .navBtn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-family:var(--hand);font-size:14px;color:var(--ink);font-weight:700;letter-spacing:.5px;padding:2px 10px;position:relative;}
+  .navBtn .ic{height:26px;display:flex;align-items:center;justify-content:center;}
+  .navBtn .ic img{height:26px;width:26px;object-fit:contain;}
+  .navBtn.on{color:var(--splat);}
+  .navBtn.on::after{content:"";position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);
+    width:30px;height:4px;background:var(--splat);border-radius:3px;}
+
+  /* LIGHTBOX — tap a pic to enlarge it */
+  .lb{position:absolute;inset:0;background:rgba(22,21,20,.55);display:none;align-items:center;justify-content:center;z-index:10;}
+  .lb.open{display:flex;}
+  .lbCard{width:86%;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);
+    overflow:hidden;display:flex;flex-direction:column;}
+  .lbCard img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;display:block;}
+  .lbBar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:2px solid #eee2cd;background:var(--bg);}
+  .lbBtn{background:#fff;border:2.5px solid var(--ink);border-radius:12px;box-shadow:2px 3px 0 var(--ink);
+    padding:7px 12px;font-family:var(--mk);font-size:14px;cursor:pointer;}
+  .lbBtn.heart.on{background:var(--splat);color:#fff;border-color:var(--splat);box-shadow:0 3px 0 #c41f5c;}
+  .lbClose{margin-left:auto;}
+</style></head>
+<body>
+  <div class="phone">
+    <div class="headerWrap">
+      <img src="pages-ref/wall-header.png?a2" alt="Your Wall">
+      <button class="tab all on"    data-tab="all"    aria-label="All"></button>
+      <button class="tab favs"      data-tab="favs"   aria-label="Favorites"></button>
+      <button class="tab drafts"    data-tab="drafts" aria-label="Drafts"></button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="bannerWrap">
+      <img class="banner" src="pages-ref/wall-banner.png?a2" alt="all your little masterpieces">
+      <button class="hot plus" onclick="location.href='make.html?r2'" aria-label="New make"></button>
+    </div>
+
+    <nav class="nav">
+      <button class="navBtn" onclick="location.href='home.html?r2'" aria-label="Home">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>HOME
+      </button>
+      <button class="navBtn" onclick="location.href='make.html?r2'" aria-label="Make">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>MAKE
+      </button>
+      <button class="navBtn on" aria-label="Wall">
+        <span class="ic"><img src="assets/hero.png?a2" alt=""></span>WALL
+      </button>
+      <button class="navBtn" onclick="location.href='you.html?r2'" aria-label="You">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.5q4 3 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>YOU
+      </button>
+    </nav>
+
+    <!-- lightbox -->
+    <div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
+      <div class="lbCard">
+        <img id="lbImg" alt="splotch enlarged">
+        <div class="lbBar">
+          <button class="lbBtn heart" id="lbFav">♡</button>
+          <button class="lbBtn" id="lbSnd" style="display:none">▶ sound</button>
+          <button class="lbBtn" id="lbDel" style="display:none" title="delete">🗑</button>
+          <button class="lbBtn lbClose" onclick="closeLb()">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ---- Wall data model ----------------------------------------------------
+const SEED = [
+  'creature','owl','alien','socks','muse','unicorn','norules','pizza','badhair'
+].map(n => ({img:`tiles/${n}.png`, example:true, key:'seed:'+n}));
+
+const KEY='splat.wall', FAVS='splat.favs', DRAFT='splat.draft';
+let tab='all';
+
+function loadMakes(){
+  try { return (JSON.parse(localStorage.getItem(KEY))||[]).map(m=>({...m, key:'make:'+m.ts})); }
+  catch { return []; }
+}
+function loadFavs(){ try{ return JSON.parse(localStorage.getItem(FAVS))||[]; }catch{ return []; } }
+function saveFavs(f){ localStorage.setItem(FAVS, JSON.stringify(f)); }
+function draftTile(){
+  try{
+    const d=JSON.parse(localStorage.getItem(DRAFT));
+    if(d && d.actions && d.actions.length){
+      return {img: localStorage.getItem(DRAFT+'.thumb')||'', draft:true, key:'draft'};
+    }
+  }catch(e){}
+  return null;
+}
+
+function tiles(){
+  const favs=loadFavs();
+  const makes=loadMakes();
+  const all=[...makes, ...SEED].map(t=>({...t, fav:favs.includes(t.key)}));
+  if(tab==='favs')   return all.filter(t=>t.fav);
+  if(tab==='drafts'){ const d=draftTile(); return d?[d]:[]; }
+  return all.slice(0, 12);
+}
+
+function render(){
+  const list=tiles();
+  const grid=document.getElementById('grid');
+  if(!list.length){
+    grid.innerHTML = `<div class="empty">${tab==='favs' ? 'no favourites yet — tap a splotch and hit the ♡' : 'no drafts — start making and it lives here if you wander off'}</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((t,i)=>{
+    if(t.draft) return `<div class="tile draft" onclick="location.href='make.html?r2'">
+        ${t.img?`<img src="${t.img}" alt="draft">`:''}<div class="lbl">draft — keep going</div></div>`;
+    return `<div class="tile" data-i="${i}">
+      <img src="${t.img}" alt="">
+      ${t.fav?'<span class="fav">❤️</span>':''}
+      ${t.audio?'<span class="snd">♪</span>':''}
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.tile[data-i]').forEach(el=>{
+    el.addEventListener('click',()=>openLb(list[+el.dataset.i]));
+  });
+}
+
+// ---- tabs ----------------------------------------------------------------
+document.querySelectorAll('.tab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    tab=b.dataset.tab;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x===b));
+    render();
+  });
+});
+// deep link: wall.html?tab=favs (Saved Splats on the YOU page)
+const want=new URLSearchParams(location.search).get('tab');
+if(want==='favs'||want==='drafts'){
+  tab=want;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===want));
+}
+
+// ---- lightbox --------------------------------------------------------------
+let lbItem=null;
+function openLb(t){
+  lbItem=t;
+  document.getElementById('lbImg').src=t.img;
+  const favBtn=document.getElementById('lbFav');
+  favBtn.textContent = t.fav ? '♥' : '♡';
+  favBtn.classList.toggle('on', !!t.fav);
+  const snd=document.getElementById('lbSnd');
+  snd.style.display = t.audio ? 'block' : 'none';
+  // delete: only YOUR makes, never the seed examples
+  const del=document.getElementById('lbDel');
+  del.style.display = t.key.startsWith('make:') ? 'block' : 'none';
+  del.textContent='🗑';
+  document.getElementById('lb').classList.add('open');
+}
+function closeLb(){ document.getElementById('lb').classList.remove('open'); lbItem=null; }
+document.getElementById('lbFav').addEventListener('click',()=>{
+  if(!lbItem)return;
+  let favs=loadFavs();
+  if(favs.includes(lbItem.key)) favs=favs.filter(k=>k!==lbItem.key);
+  else favs.push(lbItem.key);
+  saveFavs(favs);
+  lbItem.fav=!lbItem.fav;
+  const favBtn=document.getElementById('lbFav');
+  favBtn.textContent = lbItem.fav ? '♥' : '♡';
+  favBtn.classList.toggle('on', lbItem.fav);
+  render();
+});
+// delete = two deliberate taps: 🗑 → "into the void?"
+document.getElementById('lbDel').addEventListener('click',e=>{
+  if(!lbItem || !lbItem.key.startsWith('make:')) return;
+  const b=e.currentTarget;
+  if(b.textContent==='🗑'){ b.textContent='into the void?'; return; }
+  try{
+    const ts=+lbItem.key.slice(5);
+    const m=(JSON.parse(localStorage.getItem(KEY))||[]).filter(x=>x.ts!==ts);
+    localStorage.setItem(KEY, JSON.stringify(m));
+    saveFavs(loadFavs().filter(k=>k!==lbItem.key));
+  }catch(err){}
+  closeLb(); render();
+});
+
+let lbPlayer=null;
+document.getElementById('lbSnd').addEventListener('click',()=>{
+  if(!(lbItem && lbItem.audio)) return;
+  if(lbPlayer) lbPlayer.pause();
+  lbPlayer=new Audio(lbItem.audio);
+  lbPlayer.play().catch(()=>{});
+});
+
+render();
+</script>
+</body></html>

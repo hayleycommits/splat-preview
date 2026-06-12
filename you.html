@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Splat — You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F5EFE2;--ink:#161514;--splat:#FF3D7F;--hand:'Patrick Hand',cursive;--mk:'Permanent Marker',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;}
+  .stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;}
+  /* width-bound: the whole page fits, nothing clipped at the sides, buttons stay under fingers */
+  .fit{flex:none;width:100%;max-width:100%;aspect-ratio:1024/1389;max-height:100%;position:relative;}
+  .fit img.screen{width:100%;height:100%;display:block;}
+
+  .hot{position:absolute;cursor:pointer;background:transparent;border:none;border-radius:12px;}
+  .hot:active{background:rgba(255,61,127,.1);}
+  .hot.back{left:2%;top:1%;width:13%;height:5%;}
+  .hot.shareP{left:49%;top:41.8%;width:39%;height:5.6%;}
+
+  /* live name — covers the baked-in "creative chaos lover", shows YOUR splat name */
+  .nameCover{position:absolute;left:33.8%;top:24.2%;width:44%;height:4.6%;background:#FCF7EC;
+    display:flex;align-items:center;font-family:var(--hand);font-size:19px;color:#7C4DDC;
+    font-weight:700;letter-spacing:.3px;overflow:hidden;white-space:nowrap;}
+  /* the baked Edit profile pill is retired — covered with card colour */
+  .editCover{position:absolute;left:9.5%;top:41.4%;width:39%;height:6.6%;background:#FCF7EC;}
+  .row{left:4%;width:92%;height:7.2%;}
+  .hot.account{top:50.4%;} .hot.privacy{top:59.8%;} .hot.notif{top:69%;}
+  .hot.saved{top:78%;}     .hot.help{top:87.2%;}    .hot.logout{top:95.6%;height:4.4%;}
+
+  /* LIVE 4-TAB NAV */
+  .nav{display:flex;justify-content:space-around;align-items:center;background:var(--bg);
+    border-top:2px solid #e3d9c6;padding:8px 6px 16px;flex:none;}
+  .navBtn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-family:var(--hand);font-size:14px;color:var(--ink);font-weight:700;letter-spacing:.5px;padding:2px 10px;position:relative;}
+  .navBtn .ic{height:26px;display:flex;align-items:center;justify-content:center;}
+  .navBtn .ic img{height:26px;width:26px;object-fit:contain;}
+  .navBtn.on{color:var(--splat);}
+  .navBtn.on::after{content:"";position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);
+    width:30px;height:4px;background:var(--splat);border-radius:3px;}
+
+  /* bottom-sheet panels */
+  .sheet{position:absolute;inset:0;background:rgba(22,21,20,.45);display:none;align-items:flex-end;z-index:10;}
+  .sheet.open{display:flex;}
+  .card{width:100%;background:var(--bg);border-radius:24px 24px 0 0;border-top:3px solid var(--ink);
+    padding:20px 22px 30px;display:flex;flex-direction:column;gap:14px;}
+  .card h3{font-family:var(--mk);font-size:20px;letter-spacing:.5px;}
+  .card p{font-family:var(--hand);font-size:16px;line-height:1.45;}
+  .card input[type=text]{font-family:var(--hand);font-size:18px;padding:10px 12px;border:2.5px solid var(--ink);
+    border-radius:12px;background:#fff;box-shadow:2px 3px 0 var(--ink);outline:none;width:100%;}
+  .toggleRow{display:flex;align-items:center;justify-content:space-between;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;box-shadow:2px 3px 0 var(--ink);padding:11px 14px;font-family:var(--hand);font-size:16px;cursor:pointer;}
+  .tg{width:46px;height:26px;border-radius:999px;background:#d8cdb8;position:relative;transition:.15s;flex:none;}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;}
+  .toggleRow.on .tg{background:var(--splat);}
+  .toggleRow.on .tg::after{left:23px;}
+  .cardBtn{background:var(--splat);color:#fff;border:none;border-radius:14px;padding:12px;
+    font-family:var(--mk);font-size:16px;cursor:pointer;box-shadow:0 4px 0 #c41f5c;}
+  .cardBtn.plain{background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:2px 3px 0 var(--ink);}
+  .cardClose{align-self:center;background:none;border:none;font-family:var(--mk);font-size:14px;cursor:pointer;opacity:.6;}
+</style></head>
+<body>
+  <div class="phone">
+    <div class="stage">
+      <div class="fit">
+        <img class="screen" src="pages-ref/you-top.png?a2" alt="You — profile">
+        <button class="hot back" onclick="location.href='home.html?r2'" aria-label="Back"></button>
+        <div class="nameCover" id="nameCover"></div>
+        <div class="editCover"></div>
+        <button class="hot shareP" onclick="shareProfile()" aria-label="Share profile"></button>
+        <button class="hot row account" onclick="openPanel('account')" aria-label="Account"></button>
+        <button class="hot row privacy" onclick="openPanel('privacy')" aria-label="Privacy"></button>
+        <button class="hot row notif"   onclick="openPanel('notif')"   aria-label="Notifications"></button>
+        <button class="hot row saved"   onclick="location.href='wall.html?r2&tab=favs'" aria-label="Saved Splats"></button>
+        <button class="hot row help"    onclick="openPanel('help')"    aria-label="Help & support"></button>
+        <button class="hot row logout"  onclick="openPanel('logout')"  aria-label="Log out"></button>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="navBtn" onclick="location.href='home.html?r2'" aria-label="Home">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>HOME
+      </button>
+      <button class="navBtn" onclick="location.href='make.html?r2'" aria-label="Make">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>MAKE
+      </button>
+      <button class="navBtn" onclick="location.href='wall.html?r2'" aria-label="Wall">
+        <span class="ic"><img src="assets/hero.png?a2" alt=""></span>WALL
+      </button>
+      <button class="navBtn on" aria-label="You">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.5q4 3 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>YOU
+      </button>
+    </nav>
+
+    <!-- panels -->
+    <div class="sheet" id="sheet" onclick="if(event.target===this)closePanel()">
+      <div class="card" id="card"></div>
+    </div>
+  </div>
+
+<script>
+const SET='splat.settings', PROF='splat.profile';
+function settings(){ try{ return Object.assign({private:true, notify:true}, JSON.parse(localStorage.getItem(SET))||{}); }catch{ return {private:true,notify:true}; } }
+function profile(){ try{ return Object.assign({name:'creative chaos maker'}, JSON.parse(localStorage.getItem(PROF))||{}); }catch{ return {name:'creative chaos maker'}; } }
+function saveSet(s){ localStorage.setItem(SET, JSON.stringify(s)); }
+function showName(){ document.getElementById('nameCover').textContent = profile().name + ' ♡'; }
+showName();
+
+const card=document.getElementById('card'), sheet=document.getElementById('sheet');
+function openPanel(which){
+  const s=settings(), p=profile();
+  if(which==='account'){
+    card.innerHTML=`<h3>account</h3>
+      <p>your splat name — it shows on your splotches.</p>
+      <input type="text" id="nameIn" maxlength="30" value="${p.name.replace(/"/g,'&quot;')}">
+      <button class="cardBtn" onclick="saveName()">save</button>
+      <button class="cardClose" onclick="closePanel()">close</button>`;
+  }else if(which==='privacy'){
+    card.innerHTML=`<h3>privacy</h3>
+      <div class="toggleRow ${s.private?'on':''}" onclick="flip(this,'private')">private by default. yours forever. 🔒<span class="tg"></span></div>
+      <p>your splotches stay yours unless you share them. always.</p>
+      <button class="cardClose" onclick="closePanel()">close</button>`;
+  }else if(which==='notif'){
+    card.innerHTML=`<h3>notifications</h3>
+      <div class="toggleRow ${s.notify?'on':''}" onclick="flip(this,'notify')">daily drop reminder 🔔<span class="tg"></span></div>
+      <p>one nudge a day when the prompt drops. never more.</p>
+      <button class="cardClose" onclick="closePanel()">close</button>`;
+  }else if(which==='help'){
+    card.innerHTML=`<h3>help &amp; support</h3>
+      <p><b>how splat works</b><br>
+      one prompt drops every day. you get <b>3 minutes</b> to make something — when the timer dies, it ships as-is. that's the whole point.</p>
+      <p><b>the make tools</b><br>
+      🖌 draw — pick a colour, scribble<br>
+      ✨ stickers — tap one, it lands on the canvas. drag to move, pull the pink corner handle to resize<br>
+      T text — type straight onto the canvas, drag &amp; resize it like a sticker<br>
+      📷 photo — your pic becomes the canvas, scribble all over it<br>
+      🎙 sound — record up to 30s, it travels with your splotch<br>
+      ↩ undo — eats your last move</p>
+      <p><b>your wall</b><br>
+      tap a splotch to enlarge it. hit ♡ to favourite. wander off mid-make? it waits in <b>drafts</b>.</p>
+      <p><b>the rules</b><br>
+      no likes. no ranking. no pressure. private by default — nothing leaves unless you share it. perfectly imperfect.</p>
+      <p style="opacity:.6">stuck or something broken? tell hayley — hello@aieve.ai</p>
+      <button class="cardClose" onclick="closePanel()">close</button>`;
+  }else if(which==='logout'){
+    card.innerHTML=`<h3>log out</h3>
+      <p>peace out — your wall stays right here for when you're back.</p>
+      <button class="cardBtn" onclick="location.href='home.html?r2'">log out</button>
+      <button class="cardBtn plain" onclick="closePanel()">stay</button>`;
+  }
+  sheet.classList.add('open');
+}
+function closePanel(){ sheet.classList.remove('open'); }
+function flip(el,key){
+  const s=settings(); s[key]=!s[key]; saveSet(s);
+  el.classList.toggle('on', s[key]);
+}
+function saveName(){
+  const v=document.getElementById('nameIn').value.trim();
+  if(v) localStorage.setItem(PROF, JSON.stringify({name:v}));
+  showName();
+  closePanel();
+}
+async function shareProfile(){
+  try{ if(navigator.share){ await navigator.share({title:'Splat', text:profile().name+' on Splat — make a mess.', url:location.origin}); return; } }catch(e){}
+  try{ await navigator.clipboard.writeText(location.origin); }catch(e){}
+}
+</script>
+</body></html>

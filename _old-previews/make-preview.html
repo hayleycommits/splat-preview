@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splat — Make</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F5EFE2;--ink:#161514;--dim:#8f877b;--splat:#FF3D7F;--line:#e7dECB;
+    --purple:#6C42E8;--blue:#16A6E0;--green:#16B866;--yellow:#FFB200;--orange:#FF6A2C;
+    --mk:'Permanent Marker',cursive;--hand:'Patrick Hand',cursive;}
+  *{box-sizing:border-box;margin:0;}
+  body{background:#ddd0bd;display:flex;align-items:center;justify-content:center;height:100vh;font-family:var(--hand);}
+  .phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:46px;position:relative;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.4);display:flex;flex-direction:column;padding:20px 16px 18px;
+    background-image:radial-gradient(rgba(0,0,0,.018) 1px,transparent 1px);background-size:4px 4px;}
+
+  /* TOP BAR: back · 1:24 timer w/ ticks · dots */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 2px;}
+  .back{background:none;border:none;cursor:pointer;line-height:0;}
+  .timerWrap{position:relative;}
+  .timer{background:#fff;border:3px solid var(--ink);border-radius:30px;padding:5px 26px;font-family:var(--mk);font-size:24px;color:var(--ink);box-shadow:2px 3px 0 var(--ink);}
+  .tick{position:absolute;width:9px;height:3px;background:var(--ink);border-radius:2px;}
+  .tick.a{right:-14px;top:8px;transform:rotate(20deg);}
+  .tick.b{right:-15px;top:18px;transform:rotate(-8deg);}
+  .tick.c{right:-13px;top:28px;transform:rotate(-34deg);}
+  .dots{font-family:var(--mk);font-size:24px;color:var(--ink);background:none;border:none;cursor:pointer;letter-spacing:1px;}
+
+  /* DARE BAR — rough black marker swipe */
+  .dareWrap{margin:14px 0 12px;display:flex;justify-content:center;}
+  .dareBar{background:var(--ink);color:#fff;padding:9px 16px;max-width:330px;transform:rotate(-1deg);
+    border-radius:40% 60% 55% 45%/60% 50% 55% 45%;box-shadow:2px 3px 0 rgba(0,0,0,.25);}
+  .dareTxt{font-family:var(--mk);font-size:15px;letter-spacing:.4px;text-align:center;line-height:1.15;}
+  .dareTxt .u{border-bottom:3px solid var(--splat);padding-bottom:1px;}
+
+  /* CANVAS — holds the real hand-drawn art */
+  .canvas{flex:1;background:#fff;border-radius:16px;box-shadow:0 7px 0 var(--line),0 14px 28px rgba(0,0,0,.06);
+    overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;}
+  .canvas img{width:100%;height:100%;object-fit:cover;}
+
+  /* PALETTE */
+  .palette{display:flex;align-items:center;gap:10px;padding:14px 2px 12px;}
+  .brushBtn{width:42px;height:42px;background:#fff;border:2.5px solid var(--ink);border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:2px 3px 0 var(--ink);flex:none;}
+  .dotRow{display:flex;gap:10px;align-items:center;flex:1;justify-content:center;}
+  .dot{width:23px;height:23px;border-radius:50%;cursor:pointer;border:2px solid rgba(0,0,0,.15);}
+  .dot.on{outline:2.5px solid var(--ink);outline-offset:3px;}
+
+  /* TOOLS + SPLAT IT */
+  .tools{display:flex;align-items:center;gap:14px;padding:0 4px;}
+  .toolBtn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+    font-family:system-ui;font-size:9.5px;font-weight:900;letter-spacing:.5px;color:var(--ink);}
+  .toolBtn .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;}
+  .toolBtn .ic img{width:100%;height:100%;object-fit:contain;}
+  .splatBtn{margin-left:auto;background:var(--splat);color:#fff;border:none;border-radius:18px;padding:12px 22px;
+    font-family:var(--mk);font-size:19px;letter-spacing:.5px;cursor:pointer;box-shadow:0 5px 0 #c41f5c;
+    display:flex;flex-direction:column;align-items:center;line-height:1;}
+  .splatBtn .arr{font-size:16px;margin-top:2px;}
+</style></head>
+<body>
+  <div class="phone">
+
+    <div class="top">
+      <button class="back" onclick="location.href='today-preview.html'">
+        <svg width="34" height="30" viewBox="0 0 40 34"><path d="M16 4 L4 17 L16 30 M4 17 H37" fill="none" stroke="#161514" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="timerWrap">
+        <div class="timer">1:24</div>
+        <span class="tick a"></span><span class="tick b"></span><span class="tick c"></span>
+      </div>
+      <button class="dots">···</button>
+    </div>
+
+    <div class="dareWrap">
+      <div class="dareBar"><div class="dareTxt">INVENT A <span class="u">VEHICLE</span><br>POWERED BY BUBBLEGUM.</div></div>
+    </div>
+
+    <div class="canvas"><img src="assets/canvas-bubblegum.png?v=4" alt="hand-drawn bubblegum vehicle"></div>
+
+    <div class="palette">
+      <button class="brushBtn" aria-label="brush">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20c3 .5 6-1 7-4l7-9-3-3-9 7c-3 1-4 3-2 9z" fill="none" stroke="#161514" stroke-width="2"/></svg>
+      </button>
+      <div class="dotRow">
+        <span class="dot on" style="background:var(--splat)"></span>
+        <span class="dot" style="background:var(--purple)"></span>
+        <span class="dot" style="background:var(--blue)"></span>
+        <span class="dot" style="background:var(--green)"></span>
+        <span class="dot" style="background:var(--yellow)"></span>
+        <span class="dot" style="background:var(--orange)"></span>
+        <span class="dot" style="background:var(--ink)"></span>
+      </div>
+    </div>
+
+    <div class="tools">
+      <button class="toolBtn" onclick="location.href='stickers-preview.html'">
+        <span class="ic"><img src="assets/hero.png" alt=""></span>STICKERS
+      </button>
+      <button class="toolBtn">
+        <span class="ic"><span style="font-family:var(--mk);font-size:22px;">T</span></span>TEXT
+      </button>
+      <button class="toolBtn">
+        <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 7L5 11l4 4M5 11h9a4 4 0 010 8h-2" fill="none" stroke="#161514" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>UNDO
+      </button>
+      <button class="splatBtn" onclick="location.href='splotch-result-preview.html'">SPLAT IT.<span class="arr">→</span></button>
+    </div>
+
+  </div>
+</body></html>
