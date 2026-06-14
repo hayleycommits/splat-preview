@@ -33,6 +33,7 @@ create table if not exists creations (
   seconds_taken int,
   is_public     boolean not null default false,   -- private/friends-only by default
   mod_status    mod_status not null default 'pending',
+  ai_reaction   text,                              -- cached Splat AI line (set by the splat-ai Edge Function)
   created_at    timestamptz not null default now()
 );
 create index if not exists creations_drop_idx   on creations (drop_date);

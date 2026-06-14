@@ -1,0 +1,8 @@
+# Splat — Supabase local config. `project_id` is a local label; the real project is
+# bound with `supabase link --project-ref <ref>`.
+project_id = "splat"
+
+[functions.splat-ai]
+# Reaction endpoint is called by the app for every authenticated user; it does its own
+# Groq call and best-effort cache write. JWT verification on keeps it to signed-in users.
+verify_jwt = true
