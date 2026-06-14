@@ -2,3 +2,8 @@ mobile/
 .DS_Store
 .env
 node_modules/
+# internal working copy / notes — not for the public preview repo
+site/
+NATIVE_PLAN.md
+NATIVE_SOURCE.md
+NIGHT_LOG.md

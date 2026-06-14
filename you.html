@@ -19,17 +19,16 @@
   .hot{position:absolute;cursor:pointer;background:transparent;border:none;border-radius:12px;}
   .hot:active{background:rgba(255,61,127,.1);}
   .hot.back{left:2%;top:1%;width:13%;height:5%;}
-  .hot.shareP{left:49%;top:41.8%;width:39%;height:5.6%;}
+  .hot.shareP{left:49%;top:36.8%;width:39%;height:5.6%;}
 
   /* live name — covers the baked-in "creative chaos lover", shows YOUR splat name */
   .nameCover{position:absolute;left:33.8%;top:24.2%;width:44%;height:4.6%;background:#FCF7EC;
     display:flex;align-items:center;font-family:var(--hand);font-size:19px;color:#7C4DDC;
     font-weight:700;letter-spacing:.3px;overflow:hidden;white-space:nowrap;}
-  /* the baked Edit profile pill is retired — covered with card colour */
-  .editCover{position:absolute;left:9.5%;top:41.4%;width:39%;height:6.6%;background:#FCF7EC;}
+  .hot.editP{left:9.5%;top:36.8%;width:39%;height:5.6%;}
   .row{left:4%;width:92%;height:7.2%;}
-  .hot.account{top:50.4%;} .hot.privacy{top:59.8%;} .hot.notif{top:69%;}
-  .hot.saved{top:78%;}     .hot.help{top:87.2%;}    .hot.logout{top:95.6%;height:4.4%;}
+  .hot.account{top:48.6%;} .hot.privacy{top:57.1%;} .hot.notif{top:65.4%;}
+  .hot.saved{top:73.8%;}   .hot.help{top:81.9%;}    .hot.logout{top:90%;height:5%;}
 
   /* LIVE 4-TAB NAV */
   .nav{display:flex;justify-content:space-around;align-items:center;background:var(--bg);
@@ -69,8 +68,8 @@
         <img class="screen" src="pages-ref/you-top.png?a2" alt="You — profile">
         <button class="hot back" onclick="location.href='home.html?r2'" aria-label="Back"></button>
         <div class="nameCover" id="nameCover"></div>
-        <div class="editCover"></div>
-        <button class="hot shareP" onclick="shareProfile()" aria-label="Share profile"></button>
+        <button class="hot editP" onclick="openPanel('editprofile')" aria-label="Edit profile"></button>
+        <button class="hot shareP" onclick="openPanel('share')" aria-label="Share profile"></button>
         <button class="hot row account" onclick="openPanel('account')" aria-label="Account"></button>
         <button class="hot row privacy" onclick="openPanel('privacy')" aria-label="Privacy"></button>
         <button class="hot row notif"   onclick="openPanel('notif')"   aria-label="Notifications"></button>
@@ -127,6 +126,7 @@ function openPanel(which){
     card.innerHTML=`<h3>notifications</h3>
       <div class="toggleRow ${s.notify?'on':''}" onclick="flip(this,'notify')">daily drop reminder 🔔<span class="tg"></span></div>
       <p>one nudge a day when the prompt drops. never more.</p>
+      <button class="cardBtn plain" onclick="testNudge()">show me a test 🔔</button>
       <button class="cardClose" onclick="closePanel()">close</button>`;
   }else if(which==='help'){
     card.innerHTML=`<h3>help &amp; support</h3>
@@ -144,6 +144,19 @@ function openPanel(which){
       <p><b>the rules</b><br>
       no likes. no ranking. no pressure. private by default — nothing leaves unless you share it. perfectly imperfect.</p>
       <p style="opacity:.6">stuck or something broken? tell hayley — hello@aieve.ai</p>
+      <button class="cardClose" onclick="closePanel()">close</button>`;
+  }else if(which==='editprofile'){
+    card.innerHTML=`<h3>edit profile</h3>
+      <p>your splat name — it shows on every splotch you make.</p>
+      <input type="text" id="nameIn" maxlength="30" value="${p.name.replace(/"/g,'&quot;')}">
+      <button class="cardBtn" onclick="saveName()">save</button>
+      <button class="cardClose" onclick="closePanel()">close</button>`;
+  }else if(which==='share'){
+    card.innerHTML=`<h3>share your profile</h3>
+      <p>send your splat name to a friend — so they know whose chaos this is.</p>
+      <div class="toggleRow" style="cursor:default;justify-content:center;color:#7C4DDC;font-weight:700">${p.name} on Splat 🎨</div>
+      <button class="cardBtn" id="copyBtn" onclick="copyProfile(this)">copy my link</button>
+      <button class="cardBtn plain" onclick="nativeShareProfile()">share…</button>
       <button class="cardClose" onclick="closePanel()">close</button>`;
   }else if(which==='logout'){
     card.innerHTML=`<h3>log out</h3>
@@ -164,9 +177,30 @@ function saveName(){
   showName();
   closePanel();
 }
-async function shareProfile(){
-  try{ if(navigator.share){ await navigator.share({title:'Splat', text:profile().name+' on Splat — make a mess.', url:location.origin}); return; } }catch(e){}
-  try{ await navigator.clipboard.writeText(location.origin); }catch(e){}
+// preview the real system notification a daily reminder would send
+async function testNudge(){
+  if(!('Notification' in window)){ alert("this browser can't show notifications"); return; }
+  try{
+    let perm=Notification.permission;
+    if(perm==='default') perm=await Notification.requestPermission();
+    if(perm==='granted'){
+      new Notification('Splat 🔔', {body:"today's drop is live — you've got 3 minutes. make a mess.", icon:'assets/hero.png?a2'});
+    }else{
+      alert('notifications are blocked — turn them on in your browser settings to preview.');
+    }
+  }catch(e){}
+}
+function copyProfile(btn){
+  const text = profile().name + ' on Splat — make a mess. ' + location.origin;
+  const done = ()=>{ if(btn){ const o=btn.textContent; btn.textContent='copied! ✓'; setTimeout(()=>btn.textContent=o,1600); } };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(done); }
+  else { const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+         try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); }
+}
+async function nativeShareProfile(){
+  const text = profile().name + ' on Splat — make a mess.';
+  try{ if(navigator.share){ await navigator.share({title:'Splat', text, url:location.origin}); return; } }catch(e){}
+  copyProfile(document.getElementById('copyBtn'));
 }
 </script>
 </body></html>

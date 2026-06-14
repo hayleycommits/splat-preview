@@ -29,6 +29,8 @@
   .tile img{width:100%;height:100%;object-fit:cover;display:block;}
   .tile .fav{position:absolute;top:5px;right:6px;font-size:14px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));}
   .tile .snd{position:absolute;bottom:5px;right:6px;font-size:12px;background:#fff;border-radius:999px;padding:1px 6px;border:1.5px solid var(--ink);}
+  .tile .react{position:absolute;top:4px;left:5px;width:27px;height:27px;}
+  .tile .react img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
   .tile.draft{border:2.5px dashed var(--splat);}
   .tile.draft .lbl{position:absolute;left:0;right:0;bottom:0;background:rgba(255,61,127,.9);color:#fff;
     font-family:var(--hand);font-size:12px;text-align:center;padding:3px;}
@@ -56,7 +58,9 @@
   .lb{position:absolute;inset:0;background:rgba(22,21,20,.55);display:none;align-items:center;justify-content:center;z-index:10;}
   .lb.open{display:flex;}
   .lbCard{width:86%;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);
-    overflow:hidden;display:flex;flex-direction:column;}
+    overflow:hidden;display:flex;flex-direction:column;position:relative;}
+  .lbReact{position:absolute;top:12px;left:14px;width:48px;height:48px;pointer-events:none;}
+  .lbReact img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));}
   .lbCard img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;display:block;}
   .lbBar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:2px solid #eee2cd;background:var(--bg);}
   .lbBtn{background:#fff;border:2.5px solid var(--ink);border-radius:12px;box-shadow:2px 3px 0 var(--ink);
@@ -99,6 +103,7 @@
     <div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
       <div class="lbCard">
         <img id="lbImg" alt="splotch enlarged">
+        <span class="lbReact" id="lbReact" style="display:none"><img id="lbReactImg" alt=""></span>
         <div class="lbBar">
           <button class="lbBtn heart" id="lbFav">♡</button>
           <button class="lbBtn" id="lbSnd" style="display:none">▶ sound</button>
@@ -116,6 +121,10 @@ const SEED = [
 ].map(n => ({img:`tiles/${n}.png`, example:true, key:'seed:'+n}));
 
 const KEY='splat.wall', FAVS='splat.favs', DRAFT='splat.draft';
+// the five "how does this feel?" reactions → their character art (same crops the splotch uses)
+const REACT_IMG={loveit:'pages-ref/react-1.png?a3',heckyes:'pages-ref/react-2.png?a3',
+  goodvibes:'pages-ref/react-3.png?a3',meh:'pages-ref/react-4.png?a3',nottoday:'pages-ref/react-5.png?a3'};
+const REACT_LBL={loveit:'love it',heckyes:'heck yes',goodvibes:'good vibes',meh:'meh',nottoday:'not today'};
 let tab='all';
 
 function loadMakes(){
@@ -155,6 +164,7 @@ function render(){
         ${t.img?`<img src="${t.img}" alt="draft">`:''}<div class="lbl">draft — keep going</div></div>`;
     return `<div class="tile" data-i="${i}">
       <img src="${t.img}" alt="">
+      ${t.reaction&&REACT_IMG[t.reaction]?`<span class="react"><img src="${REACT_IMG[t.reaction]}" alt="${REACT_LBL[t.reaction]||''}"></span>`:''}
       ${t.fav?'<span class="fav">❤️</span>':''}
       ${t.audio?'<span class="snd">♪</span>':''}
     </div>`;
@@ -184,6 +194,9 @@ let lbItem=null;
 function openLb(t){
   lbItem=t;
   document.getElementById('lbImg').src=t.img;
+  const lr=document.getElementById('lbReact');
+  if(t.reaction && REACT_IMG[t.reaction]){ document.getElementById('lbReactImg').src=REACT_IMG[t.reaction]; lr.style.display='block'; }
+  else lr.style.display='none';
   const favBtn=document.getElementById('lbFav');
   favBtn.textContent = t.fav ? '♥' : '♡';
   favBtn.classList.toggle('on', !!t.fav);

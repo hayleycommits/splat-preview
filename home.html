@@ -32,6 +32,20 @@
   .navBtn.on{color:var(--splat);}
   .navBtn.on::after{content:"";position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);
     width:30px;height:4px;background:var(--splat);border-radius:3px;}
+
+  /* daily drop reminder — the once-a-day nudge that pulls you into a make */
+  .dropNudge{position:absolute;top:10px;left:12px;right:12px;z-index:5;display:none;align-items:center;gap:10px;
+    background:var(--splat);color:#fff;border:2.5px solid var(--ink);border-radius:16px;cursor:pointer;
+    box-shadow:0 6px 0 #c41f5c,0 12px 22px rgba(0,0,0,.18);padding:11px 12px;
+    font-family:var(--hand);animation:nudgeIn .5s cubic-bezier(.2,1.4,.4,1) both;}
+  .dropNudge.show{display:flex;}
+  .dropNudge .bell{font-size:24px;animation:ring 1.4s ease-in-out infinite;transform-origin:50% 0;}
+  .dropNudge .msg{flex:1;font-size:14px;line-height:1.25;}
+  .dropNudge .msg b{font-family:var(--hand);font-weight:700;font-size:15px;}
+  .dropNudge .x{background:rgba(255,255,255,.25);border:none;color:#fff;width:24px;height:24px;border-radius:50%;
+    font-size:13px;cursor:pointer;flex:none;line-height:1;}
+  @keyframes nudgeIn{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes ring{0%,70%,100%{transform:rotate(0);}80%{transform:rotate(14deg);}90%{transform:rotate(-10deg);}}
 </style></head>
 <body>
   <div class="phone">
@@ -40,6 +54,11 @@
         <img class="screen" src="pages-ref/home-screen.png?a2" alt="Splat home">
         <button class="hot start"   onclick="location.href='make.html?r2'"  aria-label="Start creating"></button>
         <button class="hot account" onclick="location.href='make.html?r2'"  aria-label="I already have an account"></button>
+      </div>
+      <div class="dropNudge" id="dropNudge" role="button" aria-label="Today's drop is live">
+        <span class="bell">🔔</span>
+        <span class="msg"><b>today's drop is live</b><br>you've got 3 minutes — make it before midnight</span>
+        <button class="x" onclick="dismissNudge(event)" aria-label="dismiss">✕</button>
       </div>
     </div>
 
@@ -62,4 +81,26 @@
       </button>
     </nav>
   </div>
+
+<script>
+// daily drop reminder: show the nudge only if reminders are on AND today's drop
+// hasn't been made yet — and let it be dismissed for the session
+function notifyOn(){ try{ return (JSON.parse(localStorage.getItem('splat.settings'))||{}).notify!==false; }catch{ return true; } }
+function madeToday(){
+  try{
+    const m=JSON.parse(localStorage.getItem('splat.wall')||'[]');
+    const start=new Date(); start.setHours(0,0,0,0);
+    return m.some(x=>x && x.example===false && x.ts>=start.getTime());
+  }catch{ return false; }
+}
+function dismissNudge(e){ e.stopPropagation(); sessionStorage.setItem('splat.nudgeDismissed','1');
+  document.getElementById('dropNudge').classList.remove('show'); }
+(function(){
+  if(notifyOn() && !madeToday() && sessionStorage.getItem('splat.nudgeDismissed')!=='1'){
+    const n=document.getElementById('dropNudge');
+    n.classList.add('show');
+    n.addEventListener('click',()=>location.href='make.html?r2');
+  }
+})();
+</script>
 </body></html>
